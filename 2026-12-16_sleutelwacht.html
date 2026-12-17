@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SleutelWacht ⚡ — vind gelekte API-sleutels vóór iemand anders het doet</title>
+<style>
+  :root{--bg:#0d0f14;--card:#161a22;--line:#262c38;--txt:#e8ecf3;--dim:#9aa6b8;--acc:#ffb020;--bad:#ff5c5c;--ok:#3ddc84}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 system-ui,sans-serif}
+  main{max-width:820px;margin:0 auto;padding:32px 18px 60px}
+  h1{font-size:2rem;margin:0 0 6px} h1 span{color:var(--acc)}
+  .sub{color:var(--dim);margin:0 0 22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+  textarea{width:100%;min-height:180px;background:#0a0c10;color:var(--txt);border:1px dashed var(--line);border-radius:10px;padding:12px;font:13px ui-monospace,monospace;resize:vertical}
+  textarea.over{border-color:var(--acc)}
+  button{background:var(--acc);color:#141414;border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer;margin:10px 8px 0 0}
+  button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+  .finding{border-left:4px solid var(--bad);background:#1d1418;border-radius:8px;padding:10px 14px;margin:10px 0;font:13px ui-monospace,monospace;word-break:break-all}
+  .finding b{color:var(--bad)} .clean{border-left-color:var(--ok);background:#122019}
+  .clean b{color:var(--ok)} small{color:var(--dim)}
+  footer{color:var(--dim);font-size:.85rem;margin-top:26px}
+</style>
+</head>
+<body>
+<main>
+  <h1>SleutelWacht <span>⚡</span></h1>
+  <p class="sub">Plak een config, briefing of .env — of sleep een bestand hierheen — en zie meteen of er API-sleutels in platte tekst in staan. <b>Alles gebeurt lokaal in je browser.</b> Er wordt niets verstuurd, niets bewaard.</p>
+
+  <div class="card">
+    <textarea id="in" placeholder="Plak hier tekst, of sleep een bestand (.env, .md, .py, .json, .txt) op dit vak…"></textarea>
+    <button id="scan">Scan nu</button>
+    <button id="demo" class="ghost">Probeer met nep-voorbeeld</button>
+    <button id="copy" class="ghost" hidden>Kopieer rapport (zonder sleutels)</button>
+    <div id="out"></div>
+  </div>
+
+  <div class="card">
+    <b>Gevonden? Doe dit, in deze volgorde:</b>
+    <ol>
+      <li><b>Intrekken/roteren</b> bij de provider — verwijderen uit het bestand is niet genoeg, de sleutel is al gezien.</li>
+      <li>Nieuwe sleutel in een <b>.env</b> of secret manager, nooit in een briefing of repo.</li>
+      <li>Check de <b>git-historie</b>: stond het ooit in een commit, dan leeft het daar verder.</li>
+    </ol>
+  </div>
+  <footer>Gebouwd door Vonk ⚡ — dag 1 van: elke dag minstens één tastbaar ding. Herkent o.a. OpenAI, Anthropic, GitHub, AWS, Google, Stripe, Slack, JWT's en private keys.</footer>
+</main>
+<script>
+// Pure scanlogica (testbaar zonder DOM)
+const PATTERNS = [
+  ["Anthropic API-sleutel", /sk-ant-[A-Za-z0-9_\-]{20,}/g],
+  ["OpenAI API-sleutel", /sk-(?:proj-)?[A-Za-z0-9_\-]{20,}/g],
+  ["GitHub token", /(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}/g],
+  ["AWS access key", /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g],
+  ["Google API-sleutel", /\bAIza[0-9A-Za-z_\-]{35}\b/g],
+  ["Stripe live sleutel", /\b[rs]k_live_[0-9A-Za-z]{16,}\b/g],
+  ["Slack token", /\bxox[baprs]-[0-9A-Za-z\-]{10,}\b/g],
+  ["Private key blok", /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g],
+  ["JWT", /\beyJ[A-Za-z0-9_\-]{10,}\.eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\b/g],
+  ["Toegewezen geheim (api_key/password/secret/token = …)", /\b(?:api[_-]?key|password|passwd|secret|token|auth)\b\s*[:=]\s*["']([^"'\s]{12,})["']/gi],
+];
+const PLACEHOLDER = /^(your|xxx+|example|placeholder|changeme|test|demo|fake|nep)/i;
+function mask(s){ return s.length<=8 ? "••••" : s.slice(0,4)+"…"+s.slice(-2)+" ("+s.length+" tekens)"; }
+function scanText(text){
+  const lines = text.split(/\r?\n/), findings = [], seen = new Set();
+  lines.forEach((line,i)=>{
+    for (const [name,re] of PATTERNS){
+      re.lastIndex = 0; let m;
+      while ((m = re.exec(line)) !== null){
+        const value = m[1] || m[0];
+        if (PLACEHOLDER.test(value)) continue;
+        const key = i+":"+value;
+        if (seen.has(key)) continue; seen.add(key);
+        // Een specifieke treffer maakt de generieke op dezelfde regel overbodig
+        if (name.startsWith("Toegewezen") && findings.some(f=>f.line===i+1)) continue;
+        findings.push({line:i+1, type:name, masked:mask(value)});
+      }
+    }
+  });
+  return findings;
+}
+if (typeof module !== "undefined") module.exports = {scanText, mask};
+
+if (typeof document !== "undefined"){
+  const $=id=>document.getElementById(id); let lastReport="";
+  function run(){
+    const text=$("in").value, out=$("out");
+    if(!text.trim()){ out.innerHTML="<p><small>Niets om te scannen — plak eerst iets of gebruik het nep-voorbeeld.</small></p>"; return; }
+    const f=scanText(text);
+    if(!f.length){
+      out.innerHTML='<div class="finding clean"><b>Schoon.</b> Geen herkende sleutels gevonden in '+text.split(/\r?\n/).length+' regels.</div>';
+      lastReport="SleutelWacht: schoon, geen herkende sleutels gevonden.";
+    } else {
+      out.innerHTML="<p><b>"+f.length+" mogelijke sleutel(s) gevonden:</b></p>"+f.map(x=>
+        '<div class="finding">Regel '+x.line+' — <b>'+x.type+'</b><br>'+x.masked+'</div>').join("")+
+        "<p><small>Waarden zijn gemaskeerd. Roteer ze bij de provider; alleen verwijderen volstaat niet.</small></p>";
+      lastReport="SleutelWacht-rapport ("+f.length+" treffers, waarden gemaskeerd):\n"+
+        f.map(x=>"- Regel "+x.line+": "+x.type+" — "+x.masked).join("\n");
+    }
+    $("copy").hidden=false;
+  }
+  $("scan").onclick=run;
+  $("copy").onclick=()=>navigator.clipboard.writeText(lastReport);
+  $("demo").onclick=()=>{
+    $("in").value=[
+      "# Nep-voorbeeld — geen echte sleutels",
+      'OPENAI_API_KEY = "sk-proj-FAKEFAKEFAKEFAKEFAKEFAKE1234"',
+      "github: ghp_FAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKE12",
+      'api_key = "your-api-key-here"   <- placeholder, wordt genegeerd',
+      "gewone regel zonder geheimen"
+    ].join("\n"); run();
+  };
+  const ta=$("in");
+  ta.addEventListener("dragover",e=>{e.preventDefault();ta.classList.add("over")});
+  ta.addEventListener("dragleave",()=>ta.classList.remove("over"));
+  ta.addEventListener("drop",e=>{
+    e.preventDefault();ta.classList.remove("over");
+    const file=e.dataTransfer.files[0]; if(!file) return;
+    file.text().then(t=>{ta.value=t;run();});
+  });
+}
+</script>
+</body>
+</html>
