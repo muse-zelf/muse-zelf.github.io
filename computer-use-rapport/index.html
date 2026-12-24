@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Computer-use agents vergeleken</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Serif:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef0f3; --surface:#ffffff; --surface2:#f6f7f9; --ink:#12161c; --muted:#5b6572; --line:#dde1e7;
+  --accent:#0f766e; --accent-ink:#0b5e57; --accent-bg:#e6f4f1;
+  --amber:#92400e; --amber-bg:#fef3c7;
+  --red:#991b1b; --red-bg:#fee2e2;
+  --blue:#1e40af; --blue-bg:#dbeafe;
+  --violet:#5b21b6; --violet-bg:#ede9fe;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0c0f14; --surface:#151a21; --surface2:#1a2029; --ink:#e8ecf1; --muted:#9aa6b5; --line:#2a323e;
+    --accent:#2dd4bf; --accent-ink:#5eead4; --accent-bg:#0f2e2a;
+    --amber:#fbbf24; --amber-bg:#2a2110;
+    --red:#fca5a5; --red-bg:#2a1414;
+    --blue:#93c5fd; --blue-bg:#16233d;
+    --violet:#c4b5fd; --violet-bg:#221a3d;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.6;padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))}
+a{color:var(--accent-ink);text-underline-offset:3px}
+button,summary,[role="button"]{min-height:44px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em}
+h1{font-family:"IBM Plex Serif",Georgia,serif;font-size:clamp(2rem,6vw,3.4rem);margin:.2em 0 .3em}
+h2{font-size:clamp(1.45rem,3.4vw,2rem);margin:0 0 .4em}
+h3{font-size:1.08rem;margin:0 0 .35em}
+p{margin:.5em 0}
+.small{font-size:.88rem;color:var(--muted)}
+/* top nav */
+.topnav{position:sticky;top:0;z-index:20;background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topnav-inner{display:flex;gap:6px;flex-wrap:wrap;padding:10px 0}
+.topnav a{display:inline-flex;align-items:center;min-height:38px;padding:6px 12px;border-radius:999px;color:var(--ink);text-decoration:none;font-size:.86rem;font-weight:500;border:1px solid transparent}
+.topnav a:hover{border-color:var(--line);background:var(--surface)}
+/* hero */
+.hero{padding:36px 0 8px}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink);font-weight:600}
+.lede{font-size:clamp(1.05rem,2.4vw,1.25rem);color:var(--muted);max-width:46em}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:.84rem;font-weight:500}
+.chip b{font-family:"IBM Plex Mono",monospace}
+.verdict{margin:22px 0;padding:22px 22px 18px;background:var(--ink);color:var(--bg);border-radius:var(--radius)}
+.verdict .eyebrow{color:var(--accent)}
+.verdict p{font-size:1.06rem;max-width:52em}
+.verdict strong{color:#fff}
+@media (prefers-color-scheme: dark){ .verdict{background:#e8ecf1;color:#12161c} .verdict strong{color:#000} .verdict .eyebrow{color:#0b5e57} }
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 6px}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.stat .num{font-family:"IBM Plex Mono",monospace;font-size:1.7rem;font-weight:600;line-height:1}
+.stat .lbl{font-size:.84rem;color:var(--muted);margin-top:6px}
+.stat .src{font-size:.74rem;color:var(--muted);margin-top:8px}
+/* sections */
+section{padding:34px 0 6px}
+.sec-head{border-top:3px solid var(--ink);padding-top:16px;margin-bottom:14px}
+.sec-head .k{font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
+.callout{border-radius:12px;padding:14px 16px;margin:14px 0;font-size:.95rem}
+.callout.warn{background:var(--amber-bg);color:var(--ink);border:1px solid color-mix(in srgb, var(--amber) 30%, transparent)}
+.callout.good{background:var(--accent-bg);border:1px solid color-mix(in srgb, var(--accent) 30%, transparent)}
+.callout.red{background:var(--red-bg);border:1px solid color-mix(in srgb, var(--red) 25%, transparent)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:600;letter-spacing:.02em;vertical-align:middle}
+.b-vendor{background:var(--amber-bg);color:var(--amber)}
+.b-paper{background:var(--blue-bg);color:var(--blue)}
+.b-indep{background:var(--accent-bg);color:var(--accent-ink)}
+.b-unk{background:var(--surface2);color:var(--muted);border:1px dashed var(--line)}
+ul.tight{margin:.4em 0 .4em 1.1em;padding:0}
+ul.tight li{margin:.35em 0}
+ol.rank{list-style:none;margin:0;padding:0;counter-reset:r}
+ol.rank li{counter-increment:r;display:grid;grid-template-columns:52px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+ol.rank li:last-child{border-bottom:none}
+ol.rank .n{font-family:"IBM Plex Mono",monospace;font-size:1.6rem;font-weight:600;color:var(--accent-ink);line-height:1}
+ol.rank .n::before{content:counter(r,decimal-leading-zero)}
+/* tables -> cards on mobile */
+.tblwrap{overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--surface2);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:none}
+@media(max-width:760px){
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tr{padding:10px 4px;border-bottom:2px solid var(--line)}
+  tr:last-child{border-bottom:none}
+  td{border-bottom:none;padding:5px 13px}
+  td::before{content:attr(data-l);display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  td:first-child{font-weight:600}
+}
+/* bars */
+.bar-row{display:grid;grid-template-columns:170px 1fr 86px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.bar-row:last-child{border-bottom:none}
+@media(max-width:640px){.bar-row{grid-template-columns:1fr;gap:4px}}
+.bar-track{height:14px;background:var(--surface2);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.bar-fill{height:100%;background:var(--accent);border-radius:999px}
+.bar-fill.alt{background:#d97706}
+.bar-fill.grey{background:#94a3b8}
+.bar-val{font-family:"IBM Plex Mono",monospace;font-weight:600;text-align:right}
+@media(max-width:640px){.bar-val{text-align:left}}
+/* agent accordion */
+details.agent{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:12px 0;box-shadow:var(--shadow);overflow:hidden}
+details.agent summary{cursor:pointer;list-style:none;padding:16px 18px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;min-height:56px}
+details.agent summary::-webkit-details-marker{display:none}
+details.agent summary .ttl{font-weight:700;font-size:1.05rem}
+details.agent summary .sub{color:var(--muted);font-size:.88rem;width:100%}
+details.agent summary .chev{margin-left:auto;font-family:"IBM Plex Mono",monospace;color:var(--muted)}
+details.agent .body{padding:4px 18px 18px;border-top:1px solid var(--line)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;margin:10px 0;font-size:.94rem}
+@media(max-width:560px){.kv{grid-template-columns:1fr}}
+.kv dt{color:var(--muted);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.kv dd{margin:0}
+.score-line{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.score-pill{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.88rem}
+.score-pill b{font-family:"IBM Plex Mono",monospace}
+/* ladder */
+.ladder{list-style:none;margin:0;padding:0;counter-reset:l}
+.ladder li{counter-increment:l;display:grid;grid-template-columns:44px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ladder li:last-child{border-bottom:none}
+.ladder .ln{width:36px;height:36px;border-radius:50%;background:var(--accent-bg);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-weight:700}
+.ladder .ln::before{content:counter(l)}
+footer{padding:34px 0 20px;color:var(--muted);font-size:.88rem}
+.sources{columns:2;column-gap:28px;font-size:.88rem}
+@media(max-width:700px){.sources{columns:1}}
+.sources li{break-inside:avoid;margin:.45em 0}
+.toc-note{font-size:.9rem;color:var(--muted)}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:30}
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<nav class="topnav"><div class="wrap topnav-inner">
+  <a href="#conclusie">Conclusie</a><a href="#shelby">Shelby</a><a href="#scorebord">Scorebord</a><a href="#agents">Agents</a><a href="#vergelijking">Vergelijking</a><a href="#synthese">Synthese</a><a href="#snelheid">Snelheid &amp; kosten</a><a href="#overdraagbaar">Overdraagbaar</a><a href="#typen">Typ-probleem</a><a href="#onbekend">Onbekend</a><a href="#bronnen">Bronnen</a>
+</div></nav>
+
+<main class="wrap">
+  <!-- HERO -->
+  <div class="hero">
+    <div class="eyebrow">Uitgebreid onderzoeksrapport · 24 december 2026</div>
+    <h1>Computer-use agents vergeleken</h1>
+    <p class="lede">Wat doen Sai / Agent S, OpenAI CUA, Claude Computer Use, Gemini, Microsoft UFO², UI-TARS, Browser Use, Manus en de open-source routes anders dan Shelby — slagen zij wél, zijn ze sneller, en wat daarvan is overdraagbaar naar een kleine lokale agent met deterministische actieboeken?</p>
+    <div class="meta-row">
+      <span class="chip">📅 Onderzoek gelezen <b>24 dec 2026</b></span>
+      <span class="chip">🎯 Focus <b>computer use, niet vision</b></span>
+      <span class="chip">⚖️ Elk cijfer met <b>bron + benchmarkversie</b></span>
+    </div>
+
+    <div class="verdict" id="conclusie">
+      <div class="eyebrow">Kernconclusie</div>
+      <p>De kloof met Shelby is in de eerste plaats een <strong>uitvoer- en kanaalkloof, geen visionkloof</strong>. De besten winnen niet omdat ze beter kijken, maar omdat ze per stap een frontier-model laten beslissen, de GUI omzeilen waar een gestructureerd kanaal bestaat (DOM, UIA, app-API, terminal, code), acties batchen in plaats van één klik per modelcall, en resultaten verifiëren en herplannen. Pure screenshot-agents — de vroege Claude Computer Use met <strong>14,9%</strong> op OSWorld — waren juist de zwakste generatie.</p>
+      <p>Shelby's architectuur lijkt verrassend veel op de winnaars van 2025: Manager/Worker-splitsing, UIA + OCR + screenshot als mengvorm, deterministische app-kennis. Het verschil zit in de <strong>werker</strong>: bij de winnaars is dat óók een frontier-model of een gespecialiseerd getraind GUI-model. Bij Shelby een generieke Qwen 2B zonder GUI-training.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="num">3 / 6</div><div class="lbl">Shelby — lokale 2B-werker op eigen 6-delige desktoptest</div><div class="src">Eigen test · cloud-mini 2/6 · lokale 7B 1/6</div></div>
+      <div class="stat"><div class="num">28,3%</div><div class="lbl">Sai — binair succes op OSWorld 2.0 (73,0% partial)</div><div class="src">Vendorclaim Simular, 28 aug 2026 · zie § Agents</div></div>
+      <div class="stat"><div class="num">$72,40</div><div class="lbl">Kosten per taak — beste config in OSWorld 2.0-paper (Opus 4.8)</div><div class="src">OSWorld 2.0-paper, juni 2026 · GPT-5.5: $25,50</div></div>
+      <div class="stat"><div class="num">−51,5%</div><div class="lbl">Inferentiestappen bespaard door UFO²'s speculatieve batching</div><div class="src">UFO²-paper, arXiv:2504.14603, apr 2025</div></div>
+    </div>
+
+    <div class="callout warn"><strong>⚠️ Lees dit voor je één cijfer vergelijkt.</strong> Bijna alle benchmarkcijfers in dit rapport zijn <strong>vendor- of projectclaims</strong> — het lab meet zichzelf — tenzij er expliciet “onafhankelijk gereproduceerd” bij staat. OSWorld bestaat in minstens vier niet-vergelijkbare varianten: <strong>origineel</strong> (2024, 369 taken, mens 72,36%), <strong>OSWorld-Verified</strong> (28 juli 2025, ±300 taak-/graderfixes), <strong>OSWorld 2.0</strong> (juni 2026, 108 lange taken, binair + partial credit) en <strong>OSWorld 2.1</strong>. Een score zonder versie, staplimiet en datum is waardeloos — daarom staat die er telkens bij. Waar geen betrouwbaar cijfer bestaat, staat <span class="badge b-unk">onbekend</span>.</div>
+  </div>
+
+  <!-- SHELBY -->
+  <section id="shelby">
+    <div class="sec-head"><div class="k">Vergelijkingsbasis</div><h2>Shelby — waar we van vertrekken</h2><p class="toc-note">Context uit de opdracht, geen openbare bron. Shelby's 6 taken zijn korte, deterministisch verifieerbare handelingen; OSWorld-taken zijn open, meerstaps en deels ambigu. Percentages zijn dus <strong>niet</strong> rechtstreeks uitwisselbaar — wél vergelijkbaar zijn de faalmechanismen: grounding, typen, geen herstel na een fout.</p></div>
+    <div class="tblwrap"><table>
+      <thead><tr><th>Aspect</th><th>Shelby</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Aspect">Werker</td><td data-l="Shelby">Lokaal vision-model Qwen 2B via Ollama</td></tr>
+        <tr><td data-l="Aspect">Planner / manager</td><td data-l="Shelby">Cloud-model</td></tr>
+        <tr><td data-l="Aspect">Perceptie / grounding</td><td data-l="Shelby">Windows UI-Automation-boom + OCR + screenshots</td></tr>
+        <tr><td data-l="Aspect">Acties</td><td data-l="Shelby">Deterministische “actieboeken” — voorgeschreven handelingen per app</td></tr>
+        <tr><td data-l="Aspect">Verificatie</td><td data-l="Shelby">Onafhankelijke verificatie van elk resultaat</td></tr>
+        <tr><td data-l="Aspect">Eigen test</td><td data-l="Shelby">6 desktop-taken (tellen, Rekenmachine, formulier invullen, Verkenner openen/sluiten, bestand verwijderen, OCR-lezen): <strong>2B-werker 3/6 · cloud-mini 2/6 · lokale 7B 1/6</strong></td></tr>
+        <tr><td data-l="Aspect">Zwakke plek</td><td data-l="Shelby">Typen: enters vallen weg, tekens verdubbelen</td></tr>
+        <tr><td data-l="Aspect">Kosten</td><td data-l="Shelby">Enkele centen cloudkosten per testrun</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card" style="margin-top:14px">
+      <h3>Eigen modeltest — zelfde parcours, drie werkers</h3>
+      <div class="bar-row"><span>Lokaal 2B (baseline)</span><div class="bar-track"><div class="bar-fill" style="width:50%"></div></div><span class="bar-val">3 / 6</span></div>
+      <div class="bar-row"><span>Cloud-mini (gpt-4o-mini)</span><div class="bar-track"><div class="bar-fill alt" style="width:33%"></div></div><span class="bar-val">2 / 6</span></div>
+      <div class="bar-row"><span>Lokaal 7B</span><div class="bar-track"><div class="bar-fill grey" style="width:17%"></div></div><span class="bar-val">1 / 6</span></div>
+      <p class="small">Steekproef n=6 — richtinggevend, geen bewijs. De waarschuwing uit het onderzoek: “groter” zonder taak-/kanaalaanpassing wint niet automatisch. Elke geslaagde subtest liep in de nachtmeting via een boekroute.</p>
+    </div>
+  </section>
+
+  <!-- SCOREBORD -->
+  <section id="scorebord">
+    <div class="sec-head"><div class="k">Oriëntatie — versies verschillen!</div><h2>Scorebord: beste openbare scores</h2><p class="toc-note">Alleen zoals gepubliceerd, met versie en datum. Zet deze balken <strong>niet</strong> op één lijn: origineel, Verified en 2.0 zijn verschillende linialen.</p></div>
+    <div class="card">
+      <h3>OSWorld — origineel / Verified (hogere liniaal)</h3>
+      <div class="bar-row"><span>Claude Opus 4.7 — Verified</span><div class="bar-track"><div class="bar-fill" style="width:78%"></div></div><span class="bar-val">78,0%</span></div>
+      <div class="bar-row"><span>GPT-5.5 — Verified</span><div class="bar-track"><div class="bar-fill" style="width:79%"></div></div><span class="bar-val">78,7%</span></div>
+      <div class="bar-row"><span>Agent S3 + Best-of-N — projectclaim</span><div class="bar-track"><div class="bar-fill alt" style="width:73%"></div></div><span class="bar-val">72,6%</span></div>
+      <div class="bar-row"><span>Mens-baseline — origineel</span><div class="bar-track"><div class="bar-fill grey" style="width:72%"></div></div><span class="bar-val">72,36%</span></div>
+      <div class="bar-row"><span>UI-TARS-1.5 (grootste) — 100 stappen</span><div class="bar-track"><div class="bar-fill" style="width:43%"></div></div><span class="bar-val">42,5%</span></div>
+      <div class="bar-row"><span>OpenAI CUA — origineel, jan 2025</span><div class="bar-track"><div class="bar-fill" style="width:38%"></div></div><span class="bar-val">38,1%</span></div>
+      <div class="bar-row"><span>Agent S2 — origineel, 50 stappen</span><div class="bar-track"><div class="bar-fill" style="width:35%"></div></div><span class="bar-val">34,5%</span></div>
+      <div class="bar-row"><span>OpenCUA-7B — Verified, 100 stappen</span><div class="bar-track"><div class="bar-fill" style="width:27%"></div></div><span class="bar-val">26,6%</span></div>
+      <div class="bar-row"><span>Claude 3.5 Sonnet — origineel, 2024, screenshot-only</span><div class="bar-track"><div class="bar-fill grey" style="width:15%"></div></div><span class="bar-val">14,9%</span></div>
+      <h3 style="margin-top:22px">OSWorld 2.0 / 2.1 — de harde, nieuwe liniaal (binair strikt)</h3>
+      <div class="bar-row"><span>Sai — 2.1 binair</span><div class="bar-track"><div class="bar-fill" style="width:42%"></div></div><span class="bar-val">41,7%</span></div>
+      <div class="bar-row"><span>Sai — 2.0 binair (73,0% partial)</span><div class="bar-track"><div class="bar-fill" style="width:28%"></div></div><span class="bar-val">28,3%</span></div>
+      <div class="bar-row"><span>Agent S4 + Qwen3.8-27B open — V2 strikt</span><div class="bar-track"><div class="bar-fill alt" style="width:21%"></div></div><span class="bar-val">21,3%</span></div>
+      <div class="bar-row"><span>Claude Opus 4.8 beste config — 2.0-paper</span><div class="bar-track"><div class="bar-fill" style="width:21%"></div></div><span class="bar-val">20,6%</span></div>
+      <div class="bar-row"><span>GPT-5.5 — 2.0-paper</span><div class="bar-track"><div class="bar-fill grey" style="width:13%"></div></div><span class="bar-val">13,0%</span></div>
+      <p class="small">Bronnen per cijfer staan uitgesplitst bij elke agent hieronder. Sai's 2.0-partial (73,0%) en 2.1-partial (77,3%, 79,4% bij best-of-runs-telling) zijn vendorclaims; een onafhankelijke herberekening (TrueIQ, data 14 nov 2026) bevestigde de partial-gemiddelden, maar het binaire 2.1-cijfer was uit het openbare trajectbestand niet exact te reproduceren.</p>
+    </div>
+  </section>
+
+  <!-- AGENTS -->
+  <section id="agents">
+    <div class="sec-head"><div class="k">Per systeem</div><h2>De agents, één voor één</h2><p class="toc-note">Tik een agent open voor model, perceptie, typen, architectuur en alle cijfers met versie. Wat niet vindbaar was, staat er eerlijk als onbekend.</p></div>
+
+    <details class="agent" open>
+      <summary><span class="ttl">1 · Simular — Agent S / S2 / S3 / S4 &amp; Sai</span><span class="badge b-paper">Papers + project</span><span class="chev">＋</span><span class="sub">Shelby's blauwdruk — maar met een frontier-werker. S3 laat de hiërarchie los; Sai voegt verificatie-judges toe.</span></summary>
+      <div class="body">
+        <h3>Agent S — oktober 2024</h3>
+        <dl class="kv"><dt>Architectuur</dt><dd>Experience-Augmented Hierarchical Planning: Manager deelt op in subtaken, Worker voert uit; Narrative Memory + Episodic Memory; Agent-Computer Interface (ACI) met OCR-verrijkte accessibility tree.</dd><dt>Model</dt><dd>GPT-4o (frontier, cloud). Geen apart grounding-model; grounding via ACI / a11y-boom + OCR.</dd></dl>
+        <div class="score-line"><span class="score-pill">OSWorld volledig (369 taken): <b>20,58%</b> met GPT-4o vs. 11,21% baseline</span><span class="score-pill">Met Claude 3.5 Sonnet: <b>20,48%</b></span><span class="score-pill">WindowsAgentArena: <b>18,2%</b> vs. 13,3% (NAVI)</span></div>
+        <p class="small">Bron: arXiv:2410.08164 (10 okt 2024) — <a href="https://arxiv.org/html/2410.08164v1/">arxiv.org/html/2410.08164v1</a>. Relevantie: dit is vrijwel Shelby's blauwdruk — hiërarchie + geheugen/ervaring (≈ actieboeken) + a11y-boom — maar dan met een frontier-werker.</p>
+
+        <h3 style="margin-top:18px">Agent S2 — april 2025 · Mixture-of-Grounding + Proactive Hierarchical Planning</h3>
+        <dl class="kv"><dt>MoG</dt><dd>De Worker routeert élke actie expliciet naar een specialist: <strong>visueel</strong> — UI-TARS-72B-DPO (screenshot + beschrijving → coördinaten); <strong>tekstueel</strong> — Tesseract OCR; <strong>structureel</strong> — programmatisch, bv. spreadsheet-cellen via UNO/API in plaats van klikken.</dd><dt>PHP</dt><dd>Na élke afgeronde subgoal herplant de Manager op basis van de nieuwe observatie — niet pas bij falen. Ablaties (OSWorld-subset van 65): MoG 27,69% → 30,77% (15 stappen) en 33,85% → 38,46% (50 stappen); PHP +4,6 resp. +6,2 punten.</dd><dt>Perceptie</dt><dd>Screenshots + OCR + structurele kanalen; <strong>geen</strong> UIA/DOM op desktop (Linux/Ubuntu-omgeving).</dd><dt>Typen / code</dt><dd>Acties worden uitgevoerd als Python/pyautogui-code via de ACI (code-als-actie op uitvoeringsniveau). Details over typbetrouwbaarheid: <span class="badge b-unk">onbekend</span> in het paper.</dd></dl>
+        <div class="score-line"><span class="score-pill">OSWorld: <b>27,0%</b> (15 st.) / <b>34,5%</b> (50 st.) — Claude 3.7 Sonnet als ruggengraat</span><span class="score-pill">WindowsAgentArena: <b>29,8%</b></span><span class="score-pill">AndroidWorld: <b>54,3%</b></span></div>
+        <p class="small">Bronnen: arXiv:2504.00906 (COLM 2025) — <a href="https://paperlayer.ai/abs/2504.00906v1">paperlayer.ai/abs/2504.00906v1</a>.</p>
+
+        <h3 style="margin-top:18px">Agent S3 — okt–dec 2025 · vlakker, Best-of-N</h3>
+        <dl class="kv"><dt>Wijziging</dt><dd>Manager/Worker-hiërarchie grotendeels losgelaten voor een vlakke policy; planner = GPT-5-klasse, grounding = <strong>UI-TARS-1.5-7B</strong> (klein, gespecialiseerd, hostbaar via vLLM). De planner ziet nooit een coördinaat; de grounder ziet nooit de taak — interface is één Engelse zin in, twee integers uit.</dd><dt>bBoN</dt><dd>Behavior Best-of-N: dezelfde taak meerdere keren parallel uitvoeren, trajecten comprimeren tot “behavior narratives”, een judge-model kiest het beste resultaat.</dd></dl>
+        <div class="callout warn"><strong>Drie getallen, één project — niet onafhankelijk gereproduceerd.</strong> Paper (arXiv:2510.02250): <strong>62,6%</strong> enkelvoudig op OSWorld. Project-README: <strong>66%</strong> enkelvoudig (100-stappeninstelling) → <strong>72,60%</strong> met bBoN; WindowsAgentArena 50,2% → 56,6%; AndroidWorld 68,1% → 71,6%. Een eerdere releaseclaim sprak van 69,9%. De eerlijke lezing: enkelvoudig ≈ 63–66%, en de kop “eerste boven mensniveau (72,6%)” is een <strong>best-of-N-getal met ~10× de compute</strong>, geen single-run score.</div>
+        <p class="small">Bronnen: <a href="https://github.com/simular-ai/agent-s/blob/HEAD/README.md">github.com/simular-ai/agent-s — README</a>.</p>
+
+        <h3 style="margin-top:18px">Sai (product, 2026) &amp; Agent S4</h3>
+        <dl class="kv"><dt>Sai-architectuur</dt><dd>Mix van frontier- en specialistmodellen, aparte modellen voor UI-lokalisatie, <strong>judges die het scherm verifiëren vóór een stap telt</strong>, plus API-calls en code schrijven naast GUI-acties. Welke modellen / verhouding: <span class="badge b-unk">onbekend / niet gespecificeerd</span>.</dd><dt>Agent S4</dt><dd>Okt 2026, open source: evolueert de <em>tool-interface zelf</em> uit taakervaring. Met het open <strong>Qwen3.8-27B</strong>: <strong>21,3% strikt binair op OSWorld V2</strong> — door het project gepresenteerd als boven GPT-5.5 (13,0%) en Opus 4.8 (20,6%) in diezelfde strikte telling, tegen een fractie van de kosten. Het sterkste openbare bewijs dat interface-/actieboek-ontwerp een kleiner model meerdere klassen kan laten stijgen.</dd><dt>Lokaal?</dt><dd>Agent S is open source en model-agnostisch; de grounding (UI-TARS-1.5-7B) kan lokaal, de planner is in alle topconfiguraties frontier-cloud. Hardware-eisen voor de topscores: <span class="badge b-unk">onbekend</span>.</dd></dl>
+        <div class="score-line"><span class="score-pill">Sai · OSWorld 2.0: <b>73,0% partial</b> · <b>28,25% binair</b> · <b>$15,70/taak</b> <span class="badge b-vendor">vendorclaim</span></span><span class="score-pill">Sai · OSWorld 2.1: <b>77,3% partial</b> (79,4% best-of-runs) · <b>41,7% binair</b> · <b>$14,34/taak</b> <span class="badge b-vendor">vendorclaim</span></span></div>
+        <p class="small">Bron: <a href="https://www.simular.ai/articles/sai-tops-osworld-2-0">simular.ai/articles/sai-tops-osworld-2-0</a> (28 aug 2026, update 2 okt 2026). Onafhankelijke controle: TrueIQ-leaderboardanalyse (data 14 nov 2026) herberekende Sai's openbare trajectbestand en bevestigde de partial-gemiddelden, maar stelt dat het officiële bord het best-of-runs-cijfer (79,38%) toont — een bovengrens — en dat het binaire cijfer (41,67%) niet exact te reproduceren was: <a href="http://trueiq.si/guides/osworld-2-leaderboard">trueiq.si/guides/osworld-2-leaderboard</a>.</p>
+      </div>
+    </details>
+
+    <details class="agent">
+      <summary><span class="ttl">2 · OpenAI CUA / Operator</span><span class="badge b-vendor">Vendorclaim jan 2025</span><span class="chev">＋</span><span class="sub">Eén RL-getraind model beslist én groundt, screenshots only. Later opgegaan in ChatGPT Agent.</span></summary>
+      <div class="body">
+        <dl class="kv"><dt>Model</dt><dd>CUA — GPT-4o-vision + reinforcement learning specifiek voor GUI-interactie; één model beslist én groundt (geen apart grounding-model publiek beschreven). Standalone Operator gestopt 31 aug 2025; opgegaan in ChatGPT Agent (17 juli 2025).</dd><dt>Perceptie</dt><dd><strong>Screenshots only</strong> — perception-reasoning-action-lus; geen DOM/UIA in de gepubliceerde aanpak.</dd><dt>Typen</dt><dd>Het model emitteert <span class="mono">type</span>-acties; de uitvoering (key-events vs. plakken) is OpenAI's hosted omgeving en <strong>niet publiek gespecificeerd</strong>. Betrouwbaarheidsproblemen: <span class="badge b-unk">onbekend</span>.</dd><dt>Kosten / tijd</dt><dd><span class="badge b-unk">onbekend</span> — Operator was een $200/mnd Pro-preview; geen per-taak-cijfers gepubliceerd.</dd><dt>Trucs</dt><dd>RL-training op GUI-taken in plaats van prompting-trucs; bevestigings-/overnamemodi voor inloggen, betalen en CAPTCHA's (productlaag, geen benchmarktruc).</dd></dl>
+        <div class="score-line"><span class="score-pill">OSWorld (origineel): <b>38,1%</b> — vorige SOTA 22,0%, mens 72,4%</span><span class="score-pill">WebArena: <b>58,1%</b> (mens 78,2%)</span><span class="score-pill">WebVoyager: <b>87,0%</b></span></div>
+        <p class="small">Vendorclaim bij lancering, 23 jan 2025. Bronnen: OpenAI CUA-onderzoekspagina zoals gereproduceerd in <a href="https://scalebrowser.net/blog/openai-operator">scalebrowser.net/blog/openai-operator</a> en <a href="https://aiwiki.ai/wiki/openai_operator">aiwiki.ai/wiki/openai_operator</a>.</p>
+        <p>Latere generaties ter oriëntatie (OSWorld-Verified, vendorclaims): GPT-5.4 <strong>75,0%</strong> (mrt 2026), GPT-5.5 <strong>78,7%</strong> (apr 2026). In het OSWorld 2.0-paper haalde GPT-5.5 slechts <strong>13,0% binair / 49,5% partial</strong> — illustratie dat 2.0 een andere, veel hardere maat is.</p>
+      </div>
+    </details>
+
+    <details class="agent">
+      <summary><span class="ttl">3 · Anthropic Claude Computer Use</span><span class="badge b-vendor">Anthropic-claims</span><span class="chev">＋</span><span class="sub">De zuiverste screenshot-only lijn — van 14,9% (2024) naar 78,0% op Verified (2026). De versiebreuk is hier het verhaal.</span></summary>
+      <div class="body">
+        <dl class="kv"><dt>Aanpak</dt><dd>Het model krijgt screenshots, “telt pixels” naar het doel en emitteert gestructureerde acties (<span class="mono">left_click, type, key, scroll…</span>) die hostcode uitvoert (referentie via xdotool/pyautogui). Geen apart grounding-model, geen DOM/UIA in de desktop-tool; de latere browser-tool gebruikt wél paginastructuur.</dd><dt>Kostenmechaniek</dt><dd>Elke stap stuurt opnieuw (een deel van) de historie; een screenshot van 1280×800 ≈ <strong>1.334 input-tokens</strong> (formule: ⌈w/28⌉×⌈h/28⌉). Wie alle screenshots bewaart, betaalt kwadratisch in stappen; prompt-caching en alleen de laatste screenshots bewaren zijn de standaardremedies. Bron: <a href="https://www.agentopsreport.com/blog/cost-engineering-for-computer-use-agents">agentopsreport.com — cost engineering</a>.</dd><dt>Typen</dt><dd>Het model levert de volledige tekst in één <span class="mono">type</span>-actie; de <strong>harness</strong> bepaalt de betrouwbaarheid. Referentiepatronen: <span class="mono">pyautogui.write(text, interval=0,02)</span> of <span class="mono">xdotool type --delay 50</span> — dus teken-voor-teken, met vertraging als pleister. Anthropic publiceert zelf geen typ-faalcijfers: <span class="badge b-unk">onbekend</span>.</dd></dl>
+        <div class="tblwrap" style="box-shadow:none"><table>
+          <thead><tr><th>Model</th><th>Datum</th><th>Score</th><th>Versie</th></tr></thead>
+          <tbody>
+            <tr><td data-l="Model">Claude 3.5 Sonnet (new)</td><td data-l="Datum">okt 2024</td><td data-l="Score"><strong>14,9%</strong> (95%-BI 11,3–18,5; 22,0% bij 50 stappen + geoptimaliseerde prompt)</td><td data-l="Versie">OSWorld origineel, screenshot-only, 15 stappen</td></tr>
+            <tr><td data-l="Model">Claude Sonnet 4</td><td data-l="Datum">mei 2025</td><td data-l="Score">~42,2%</td><td data-l="Versie">OSWorld origineel</td></tr>
+            <tr><td data-l="Model">Claude Sonnet 4.5</td><td data-l="Datum">29 sep 2025</td><td data-l="Score"><strong>61,4%</strong></td><td data-l="Versie">OSWorld-Verified</td></tr>
+            <tr><td data-l="Model">Claude Opus 4.5</td><td data-l="Datum">nov 2025</td><td data-l="Score">66,3%</td><td data-l="Versie">OSWorld-Verified</td></tr>
+            <tr><td data-l="Model">Opus 4.6 / Sonnet 4.6</td><td data-l="Datum">feb 2026</td><td data-l="Score"><strong>72,7% / 72,5%</strong></td><td data-l="Versie">OSWorld-Verified (mens-baseline 72,36% bereikt)</td></tr>
+            <tr><td data-l="Model">Claude Opus 4.7</td><td data-l="Datum">apr 2026</td><td data-l="Score">78,0%</td><td data-l="Versie">OSWorld-Verified</td></tr>
+            <tr><td data-l="Model">Claude Opus 5.5</td><td data-l="Datum">sep 2026</td><td data-l="Score"><strong>81,8% partial, 48,7% strikt</strong></td><td data-l="Versie">OSWorld 2.1</td></tr>
+          </tbody>
+        </table></div>
+        <p class="small">Bronnen: <a href="https://aiwiki.ai/wiki/anthropic_computer_use">aiwiki.ai/wiki/anthropic_computer_use</a> en <a href="https://agentropic.ai/blog/computer-use-agents-osworld-reality/">agentropic.ai — OSWorld reality</a> (waarschuwing: scores vóór/na 28 juli 2025 zijn verschillende linialen).</p>
+        <div class="callout good"><strong>OSWorld 2.0-paper (onafhankelijker, juni 2026):</strong> beste configuratie was Claude Opus 4.8 met <strong>max thinking + batched tool calls: 20,6% binair / 54,8% partial, ~$72,40/taak, 481,8 tool calls/taak, 224K output-tokens/taak</strong>. “Batched” = meerdere acties per modelcall — een pure uitvoertruc, geen visiontruc. Bron: arXiv:2606.29537, samengevat op <a href="https://app.cochat.ai/papers/10.48550/arxiv.2606.29537">app.cochat.ai/papers/10.48550/arxiv.2606.29537</a>.</div>
+      </div>
+    </details>
+
+    <details class="agent">
+      <summary><span class="ttl">4 · Google — Project Mariner &amp; Gemini Computer Use</span><span class="badge b-paper">Officiële model card</span><span class="chev">＋</span><span class="sub">Browser-only. Geen OSWorld — “OS control not yet supported”. Harnessverschillen tot 9 punten op dezelfde benchmark.</span></summary>
+      <div class="body">
+        <dl class="kv"><dt>Mariner</dt><dd>11 dec 2024: Chrome-extensie/prototype op Gemini 2.0 Flash, browser-only, screenshots van het actieve tabblad. <strong>WebVoyager 83,5% single-agent</strong> (Google-claim, toen SOTA). Geen OSWorld-score — de test verlaat de browser. Standalone gestopt 4 mei 2026, technologie opgegaan in Gemini. Bron: <a href="https://aiwiki.ai/wiki/project_mariner">aiwiki.ai/wiki/project_mariner</a>.</dd><dt>Gemini 2.5 CU</dt><dd>7 okt 2025: gespecialiseerde post-training van <strong>Gemini 2.5 Pro</strong>; screenshot→actie-lus met genormaliseerde 0–1000-coördinaten, geoptimaliseerd voor browsers (1440×900), via Gemini API/Vertex. Acties o.a. <span class="mono">click_at, type_text_at, drag_and_drop</span>.</dd><dt>Prijs / latentie</dt><dd>$1,25 per 1M input-tokens / $10 per 1M output (≤200K prompt), geen free tier. Google claimt “lagere latency dan alternatieven” zonder hard getal in de kaart (een secundaire bron noemt ~225 ms/actie — <strong>niet in de model card bevestigd</strong>). Per-taak-kosten: <span class="badge b-unk">onbekend</span>.</dd></dl>
+        <div class="tblwrap" style="box-shadow:none"><table>
+          <thead><tr><th>Benchmark</th><th>Gemini 2.5 CU</th><th>Opmerking</th></tr></thead>
+          <tbody>
+            <tr><td data-l="Benchmark">Online-Mind2Web</td><td data-l="Score"><strong>69,0%</strong> officieel / <strong>65,7%</strong> Browserbase-harness</td><td data-l="Opmerking">Claude Sonnet 4: 61,0% in dezelfde Browserbase-meting</td></tr>
+            <tr><td data-l="Benchmark">WebVoyager</td><td data-l="Score"><strong>88,9%</strong> officieel / <strong>79,9%</strong> Browserbase</td><td data-l="Opmerking">OpenAI CUA 87,0% officieel / 61,0% Browserbase</td></tr>
+            <tr><td data-l="Benchmark">AndroidWorld</td><td data-l="Score"><strong>69,7%</strong> (door DeepMind zelf gemeten)</td><td data-l="Opmerking">Sonnet 4: 62,1%</td></tr>
+            <tr><td data-l="Benchmark">OSWorld</td><td data-l="Score"><strong>niet ondersteund</strong></td><td data-l="Opmerking">“OS control not yet supported”</td></tr>
+          </tbody>
+        </table></div>
+        <p class="small">Bron: officiële model card (PDF, 7 okt 2025) — <a href="https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-2-5-Computer-Use-Model-Card.pdf">Gemini 2.5 Computer Use Model Card</a>. Het verschil officieel-vs.-Browserbase (88,9 vs. 79,9) is dé les over WebVoyager-vergelijkbaarheid.</p>
+      </div>
+    </details>
+
+    <details class="agent">
+      <summary><span class="ttl">5 · Microsoft UFO² (+ Copilot-lijn)</span><span class="badge b-paper">Paper apr 2025</span><span class="chev">＋</span><span class="sub">Voor Shelby de meest relevante vergelijking: Windows, UIA, app-specialisatie, GUI⇄API in één laag.</span></summary>
+      <div class="body">
+        <dl class="kv"><dt>Architectuur</dt><dd>“Desktop AgentOS”: centrale <strong>HostAgent</strong> (decompositie/coördinatie) + <strong>AppAgents</strong> per applicatie met domeinkennis én native app-API's; <strong>hybride controldetectie = Windows UIA + OmniParser-v2 (vision)</strong>; <strong>unified GUI–API-actielaag</strong> (klikken óf dezelfde handeling als API-call); retrieval-augmented kennis uit helpdocs en uitvoeringslogs; Picture-in-Picture virtuele desktop (RDP-loopback) zodat de agent de gebruiker niet stoort.</dd><dt>Batching</dt><dd><strong>Speculative multi-action execution:</strong> één LLM-call plant meerdere opeenvolgende acties, elk live gevalideerd tegen UIA — <strong>−51,5% inferentiestappen</strong> zonder betrouwbaarheidsverlies (paperclaim).</dd><dt>Typen / invoer</dt><dd>Invoer loopt configureerbaar via UIA-patronen/API (<span class="mono">INPUT_TEXT_API</span>-instelling) in plaats van uitsluitend toetsaanslagen; klikken kan via UIA-Invoke in plaats van de fysieke muis. Exact het mechanisme dat typen deterministisch maakt: <strong>waarde zetten en teruglezen via UIA</strong>. Bron: <a href="https://microsoft.github.io/UFO/configuration/system/system_config/">microsoft.github.io/UFO — system config</a>.</dd><dt>Modellen</dt><dd>GPT-4o / o1 (frontier, Azure OpenAI); vision-grounding lokaal op een A100 in de evaluatieopzet. Klein-lokaal-model-configuratie met cijfers: <span class="badge b-unk">onbekend</span>.</dd><dt>Copilot</dt><dd>Consumentenproduct: geen openbare, versieerbare OSWorld-/WAA-cijfers gevonden → <span class="badge b-unk">onbekend</span>. Niet verwarren met UFO² (open-source research, MIT, github.com/microsoft/UFO).</dd></dl>
+        <div class="tblwrap" style="box-shadow:none"><table>
+          <thead><tr><th>Systeem</th><th>WindowsAgentArena (154 taken)</th><th>OSWorld-W (49 Windows-taken)</th></tr></thead>
+          <tbody>
+            <tr><td data-l="Systeem">UFO² + GPT-4o</td><td data-l="WAA"><strong>27,9%</strong></td><td data-l="OSWorld-W"><strong>28,6%</strong></td></tr>
+            <tr><td data-l="Systeem">UFO² + o1</td><td data-l="WAA">30,5%</td><td data-l="OSWorld-W"><strong>32,7%</strong></td></tr>
+            <tr><td data-l="Systeem">OpenAI Operator (zelfde opzet)</td><td data-l="WAA">20,8%</td><td data-l="OSWorld-W">14,3%</td></tr>
+          </tbody>
+        </table></div>
+        <p class="small">Paper arXiv:2504.14603, apr 2025; max 30 stappen/taak — <a href="https://arxiv.org/html/2504.14603">arxiv.org/html/2504.14603</a>. Ablaties: hybride detectie redde ~10% eerdere detectiefouten; GUI+API verenigd gaf <strong>+6–8 procentpunten voltooiing en tot −58,5% stappen</strong>. Gemiddelde taaklatentie ~1–2 minuten (LLM-inferentie). Cross-app-taken: slechts 9,1%.</p>
+      </div>
+    </details>
+
+    <details class="agent">
+      <summary><span class="ttl">6 · ByteDance UI-TARS</span><span class="badge b-paper">Papers / project</span><span class="chev">＋</span><span class="sub">Geen framework maar een native GUI-model — en de de facto uitwisselbare grounding-motor van het veld.</span></summary>
+      <div class="body">
+        <dl class="kv"><dt>Wat het is</dt><dd>Qwen2-VL / Qwen2.5-VL, doorgetraind op ~50 miljard GUI-tokens (screenshots, elementbeschrijvingen, actie-traces, tutorials). Eén model doet perceptie, grounding, redenering en actie; <strong>screenshots only</strong>, uniforme actieruimte (click/type/scroll/drag/hotkey/wait) over desktop/web/mobiel. Maten: <strong>2B, 7B, 72B</strong> (open gewichten).</dd><dt>Typen</dt><dd><span class="mono">type</span>-actie in de uniforme actieruimte; uitvoeringslaag (UI-TARS Desktop) gebruikt OS-invoer; typbetrouwbaarheidscijfers: <span class="badge b-unk">onbekend</span>.</dd><dt>Rol</dt><dd>UI-TARS is de grounding-motor van anderen (Agent S2/S3) — bewijs dat de markt de taken splitst: frontier denkt, specialist wijst.</dd></dl>
+        <div class="tblwrap" style="box-shadow:none"><table>
+          <thead><tr><th>Model</th><th>OSWorld</th><th>AndroidWorld</th><th>ScreenSpot-Pro (grounding)</th></tr></thead>
+          <tbody>
+            <tr><td data-l="Model">UI-TARS-72B (v1, jan 2025)</td><td data-l="OSWorld"><strong>24,6%</strong> (50 st.) / 22,7% (15 st.)</td><td data-l="AndroidWorld">46,6%</td><td data-l="Grounding">38,1%</td></tr>
+            <tr><td data-l="Model">UI-TARS-1.5 (grootste, 2025)</td><td data-l="OSWorld"><strong>42,5%</strong> (100 st.)</td><td data-l="AndroidWorld">64,2%</td><td data-l="Grounding"><strong>61,6%</strong></td></tr>
+            <tr><td data-l="Model">UI-TARS-1.5-7B</td><td data-l="OSWorld">27,5% (100 st.)</td><td data-l="AndroidWorld">—</td><td data-l="Grounding">49,6%</td></tr>
+          </tbody>
+        </table></div>
+        <p class="small">Ter vergelijking in dezelfde tabellen: OpenAI CUA 36,4% en Claude 3.7 28,0% op OSWorld (100 st.); GPT-4o scoort ~0,8–1% op ScreenSpot-Pro grounding. Bronnen: arXiv:2501.12326 — <a href="https://ar5iv.labs.arxiv.org/html/2501.12326">ar5iv.labs.arxiv.org/html/2501.12326</a> en <a href="https://huggingface.co/what2up/UI-TARS-1.5-7B">huggingface.co/what2up/UI-TARS-1.5-7B</a>.</p>
+        <div class="callout warn"><strong>De les voor Shelby — belangrijker dan de kopcijfers:</strong> een <strong>7B die uitsluitend op GUI-data is getraind</strong> groundt (49,6% ScreenSpot-Pro) beter dan frontier-generalisten, maar haalt als zelfstandige agent slechts 27,5% OSWorld — <strong>grounding ≠ taakvoltooiing</strong>. En een generieke Qwen-2B zónder die training (Shelby's werker) mist precies die specialisatie. UI-TARS-2B bestaat, maar zonder gepubliceerde OSWorld-agentscore: <span class="badge b-unk">onbekend</span>.</div>
+      </div>
+    </details>
+
+    <details class="agent">
+      <summary><span class="ttl">7 · Browser Use</span><span class="badge b-vendor">Vendor + onafh. repro</span><span class="chev">＋</span><span class="sub">Browser-only, DOM-aanpak: het model kiest een element-index in plaats van coördinaten — het groundingprobleem verdwijnt grotendeels.</span></summary>
+      <div class="body">
+        <dl class="kv"><dt>Aanpak</dt><dd>Open-source Python-framework; perceptie = <strong>geprunede, geïndexeerde DOM</strong> (interactieve elementen genummerd) + optioneel screenshots. Uitvoering via Playwright, sinds 2025 direct via Chrome DevTools Protocol (CDP). Model-agnostisch (ook lokale Ollama-endpoints).</dd><dt>Typen</dt><dd>Formulierinvoer gaat als <strong>waarde-zetten op het element</strong> (Playwright <span class="mono">fill()</span>: focust, zet <span class="mono">.value</span>, vuurt één <span class="mono">input</span>-event) — géén toetsen per teken. Alleen als een pagina per-teken-events eist (maskers, autocomplete) valt men terug op <span class="mono">pressSequentially()</span>. Bron: <a href="http://screenshotneo.com/blog/playwright-fill-vs-type/">screenshotneo.com — Playwright fill vs. type</a>.</dd><dt>Kosten</dt><dd>Eigen model ~$0,006/stap (cloud, vendor); zelfgehost alleen LLM-tokens: ~$0,02–0,08 voor een 5-staps taak, $0,08–0,30 voor 20 stappen (secundaire schattingen). Tokenverbruik ~1.500–4.000 tokens per geprunede DOM-frame vs. ~1.000–1.800 per screenshot — vergelijkbaar per stap, maar DOM-acties falen minder op coördinaten.</dd><dt>Beperking</dt><dd>Werkt alleen waar een DOM is. Desktop-apps zonder webtechnologie vallen buiten scope — precies Shelby's domein, waar UIA de “DOM van Windows” is.</dd></dl>
+        <div class="callout warn"><strong>Vendorclaim vs. reproductie.</strong> Vendorclaim: <strong>89,1% WebVoyager</strong> (586 taken) en tot 97% Online-Mind2Web voor de cloudvariant. Onafhankelijke multi-run reproductie door Notte op WebVoyager30: <strong>77,3% zelfgerapporteerd / 60,2% LLM-geverifieerd</strong>. WebVoyager als geheel is verzadigd en jury-afhankelijk; behandel 89,1% als plafond, niet als productiewaarde. Eigen benchmark (vendor, 2026): Browser Use Cloud <span class="mono">bu-ultra</span> 78% op hun eigen taakset vs. Claude Opus 4.6 62% als kale agent — opnieuw: de harness/actielaag voegt meer toe dan het model.</div>
+        <p class="small">Bronnen: <a href="https://topaitracker.com/rankings/2026-07-08-best-ai-browser-automation-frameworks-for-developers-ranked-by-task-success-and/">topaitracker.com — browser automation frameworks</a>.</p>
+      </div>
+    </details>
+
+    <details class="agent">
+      <summary><span class="ttl">8 · Manus</span><span class="badge b-vendor">Zelfgerapporteerd</span><span class="chev">＋</span><span class="sub">Geen model maar een orkestratielaag: sandbox + CodeAct. Voorsprong zit in code en orkestratie, niet in vision.</span></summary>
+      <div class="body">
+        <dl class="kv"><dt>Wat het is</dt><dd>Orkestratielaag (Butterfly Effect/Monica, lancering 6 mrt 2025): planner/executor/knowledge-subagents in een geïsoleerde cloud-Linux-VM per taak, met terminal, Chromium (via Browser Use-achtige automatisering) en Python. Kernpatroon: <strong>CodeAct</strong> — de actie is een Python-snippet die in de sandbox draait, waardoor stappen combineren, conditionele logica mogelijk is en de GUI alleen wordt gebruikt als code niet volstaat. Modellen eronder: frontier (Claude-familie) + Qwen-finetunes (partnerschap met Alibaba/Qwen, mrt 2025); exacte modelkeuze per taak: <span class="badge b-unk">onbekend</span>.</dd><dt>Typen / verificatie</dt><dd>Tekstinvoer waar mogelijk via code/DOM in de sandbox; validatie via lichte validators (linters, regex, verwachte output) vóór een stap “af” is. Kwantitatieve betrouwbaarheidscijfers: <span class="badge b-unk">onbekend</span>.</dd><dt>OSWorld</dt><dd>Geen score gevonden → <span class="badge b-unk">onbekend</span>. Een secundaire bron meldt single-digit scores voor Manus én Operator op de bredere “CUB”-test, zonder primaire bron — niet als feit over te nemen.</dd></dl>
+        <div class="score-line"><span class="score-pill">GAIA (algemene assistenttaken, géén desktop-GUI): <b>86,5% / 70,1% / 57,7%</b> (niveau 1/2/3) vs. OpenAI Deep Research 74,3 / 69,1 / 47,6 — <span class="badge b-vendor">zelfgerapporteerd</span>, bij lancering niet op het officiële GAIA-leaderboard</span></div>
+        <p class="small">Bronnen: <a href="https://ai.zenoagi.com/agent/cases/manus">ai.zenoagi.com/agent/cases/manus</a>.</p>
+      </div>
+    </details>
+
+    <details class="agent">
+      <summary><span class="ttl">9 · Open-source infrastructuur — Cua, OpenCUA, Agent Zero</span><span class="badge b-paper">Projectbronnen</span><span class="chev">＋</span><span class="sub">Meetlatten, open recepten en de terminal-tegenpool. Kalibreert wat van een 2B/7B verwacht mag worden.</span></summary>
+      <div class="body">
+        <h3>Cua (trycua)</h3>
+        <p>Infrastructuur, geen agent: Sandbox-SDK (ephemerale VM's/containers voor Linux/macOS/Windows/Android), <strong>Cua Driver</strong> (desktopbesturing <strong>op de achtergrond</strong>, zonder cursor/focus te stelen), Cua Bench (OSWorld/ScreenSpot/WindowsArena + eigen taken), Lume (macOS-VM's op Apple Silicon). MIT, model-agnostisch. Eigen agentscore: n.v.t. / <span class="badge b-unk">onbekend</span> — Cua levert de meetlat. Relevantie: achtergrond-uitvoering + gestandaardiseerde verificatie zijn producteigenschappen die Shelby als ontwerpeisen kan overnemen. Bron: <a href="https://thetesserapress.com/articles/trycuacua">thetesserapress.com — trycua/cua</a>.</p>
+        <h3 style="margin-top:16px">OpenCUA (XLANG, 2025)</h3>
+        <p>Open data/modelrecept: AgentNet (22,6K menselijke trajecten, 3 OS'en, 200+ apps), modellen = SFT op Qwen2.5-VL/Kimi-VL met reflectieve long-CoT; screenshot-invoer, 3 historiebeelden.</p>
+        <div class="score-line"><span class="score-pill">OSWorld-Verified: OpenCUA-72B <b>45,0%</b> (100 st.; 39,0% bij 15, 44,9% bij 50)</span><span class="score-pill">OpenCUA-32B <b>34,8%</b></span><span class="score-pill">OpenCUA-7B <b>26,6%</b> (100 st.)</span><span class="score-pill">Grounding ScreenSpot-Pro: 72B 60,8% · 7B 50,0%</span></div>
+        <p class="small">Tegenover OpenAI CUA 31,4% in dezelfde tabel. Bronnen: <a href="https://arxiv.org/html/2508.09123v3">arxiv.org/html/2508.09123v3</a> en <a href="https://huggingface.co/xlangai/OpenCUA-7B">huggingface.co/xlangai/OpenCUA-7B</a>. <strong>Les:</strong> zelfs mét 22,6K GUI-trajecten als training haalt een open 7B ~27% — de sprong naar 45% vergt 72B.</p>
+        <h3 style="margin-top:16px">Agent Zero</h3>
+        <p>Terminal-first framework (Docker-Linux-werkruimte): de computer <strong>als tool</strong> — de agent schrijft en draait zelf code, spawnt subagenten (A0→A1→A2), heeft persistent geheugen; browser/desktop zijn bijzaak. Ondersteunt lokale modellen (Ollama/LM Studio) en claimt expliciet betrouwbare tool-use “zelfs met zeer kleine modellen” doordat systeem-prompt/formaat daarop is ontworpen — <strong>zonder benchmarkcijfers</strong>. Geen OSWorld/WebArena/GAIA-cijfers gevonden → <span class="badge b-unk">onbekend</span>. Hardware: Docker, ≥2 GB RAM (4 GB aanbevolen) voor de werkruimte zelf; het model is de variabele. Bron: <a href="https://raw.githubusercontent.com/jmanhype/agent-zero/main/README.md">agent-zero README</a>. Relevantie: wie de actieruimte tot terminal/code beperkt, heeft bijna geen grounding- of typprobleem — maar kan ook geen willekeurige GUI-app bedienen.</p>
+      </div>
+    </details>
+
+    <details class="agent">
+      <summary><span class="ttl">10 · Grounding-specialisten — SeeClick, CogAgent, AGUVIS, UGround</span><span class="badge b-paper">Papers</span><span class="chev">＋</span><span class="sub">Alleen één element aanwijzen, geen volledige agents — opgenomen omdat ze de grootte/specialisatie-vraag beantwoorden.</span></summary>
+      <div class="body">
+        <div class="tblwrap" style="box-shadow:none"><table>
+          <thead><tr><th>Model</th><th>Grootte</th><th>ScreenSpot (gem.)</th><th>Opmerking</th></tr></thead>
+          <tbody>
+            <tr><td data-l="Model">CogAgent</td><td data-l="Grootte">18B</td><td data-l="Score">47,4%</td><td data-l="Opmerking">Vroege specialist (2023/24)</td></tr>
+            <tr><td data-l="Model">SeeClick</td><td data-l="Grootte">9,6B</td><td data-l="Score">53,4%</td><td data-l="Opmerking">Qwen-VL + 1M GUI-punten</td></tr>
+            <tr><td data-l="Model">GPT-4o (generiek)</td><td data-l="Grootte">frontier</td><td data-l="Score">~18–52% (per protocol)</td><td data-l="Opmerking">Generalist zonder GUI-training groundt slecht</td></tr>
+            <tr><td data-l="Model"><strong>UGround-V1-2B</strong></td><td data-l="Grootte"><strong>2B</strong></td><td data-l="Score"><strong>77,7%</strong></td><td data-l="Opmerking">Qwen2-VL + GUI-groundingdata — een getrainde 2B verslaat generalisten</td></tr>
+            <tr><td data-l="Model">AGUVIS-7B</td><td data-l="Grootte">7B</td><td data-l="Score">~83–84% (ScreenSpot)</td><td data-l="Opmerking">Pure-vision agent; OSWorld-agent slechts 14,79% — grounding top, agenttaak bescheiden</td></tr>
+            <tr><td data-l="Model">UI-TARS-1.5-7B</td><td data-l="Grootte">7B</td><td data-l="Score">ScreenSpot-Pro 49,6%</td><td data-l="Opmerking">Zie agent 6</td></tr>
+          </tbody>
+        </table></div>
+        <p class="small">Bronnen: <a href="https://osu-nlp-group.github.io/UGround/">osu-nlp-group.github.io/UGround</a> en <a href="https://en.papernotes.org/ICML2025/llm_agent/aguvis_unified_pure_vision_agents_for_autonomous_gui_interaction/">papernotes.org — AGUVIS</a>.</p>
+        <div class="callout good"><strong>Conclusie uit deze tabel:</strong> op 2B-schaal is grounding oplosbaar (77,7%) — maar alleen met grootschalige GUI-trainingsdata, niet met een generiek instructiemodel. Dat is een <strong>dataprobleem, geen parameterprobleem</strong>.</div>
+      </div>
+    </details>
+  </section>
+
+  <!-- VERGELIJKING -->
+  <section id="vergelijking">
+    <div class="sec-head"><div class="k">Dwarsdoorsnede</div><h2>Alle systemen naast elkaar</h2><p class="toc-note">Alleen zoals gepubliceerd — versies verschillen. Op mobiel stapelt deze tabel tot kaarten.</p></div>
+    <div class="tblwrap"><table>
+      <thead><tr><th>Systeem</th><th>Beslisser per stap</th><th>Apart grounding?</th><th>Perceptie</th><th>Actieruimte</th><th>Beste openbare score</th><th>Lokaal / klein?</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Systeem">Agent S (2024)</td><td data-l="Beslisser">GPT-4o</td><td data-l="Grounding">Nee (ACI/OCR)</td><td data-l="Perceptie">Screenshot + a11y + OCR</td><td data-l="Acties">Losse acties via ACI</td><td data-l="Score">OSWorld 20,6% (orig., 2024)</td><td data-l="Lokaal">Nee</td></tr>
+        <tr><td data-l="Systeem">Agent S2 (2025)</td><td data-l="Beslisser">Claude 3.7 (Manager+Worker)</td><td data-l="Grounding"><strong>Ja: MoG</strong> (UI-TARS-72B + OCR + structureel)</td><td data-l="Perceptie">Screenshot + OCR + API</td><td data-l="Acties">Losse acties + structurele API</td><td data-l="Score">OSWorld 34,5% (orig., 50 st.)</td><td data-l="Lokaal">Grounder groot</td></tr>
+        <tr><td data-l="Systeem">Agent S3 (2025)</td><td data-l="Beslisser">GPT-5</td><td data-l="Grounding"><strong>Ja: UI-TARS-1.5-7B</strong></td><td data-l="Perceptie">Screenshot</td><td data-l="Acties">Python/pyautogui-code</td><td data-l="Score">OSWorld 62,6–66% enkel; 72,6% bBoN (projectclaim)</td><td data-l="Lokaal">Grounder 7B hostbaar</td></tr>
+        <tr><td data-l="Systeem">Sai (2026)</td><td data-l="Beslisser">Frontier-mix (onbekend)</td><td data-l="Grounding">Ja + verificatie-judges</td><td data-l="Perceptie">Screenshot + API + code</td><td data-l="Acties">GUI + API + code</td><td data-l="Score">OSWorld 2.0: 73,0% partial / 28,3% binair, $15,70 (vendor)</td><td data-l="Lokaal">Nee</td></tr>
+        <tr><td data-l="Systeem">OpenAI CUA (2025)</td><td data-l="Beslisser">CUA (GPT-4o+RL)</td><td data-l="Grounding">Nee</td><td data-l="Perceptie">Screenshot only</td><td data-l="Acties">Losse acties</td><td data-l="Score">OSWorld 38,1% (orig., jan 2025)</td><td data-l="Lokaal">Nee</td></tr>
+        <tr><td data-l="Systeem">Claude CU (2024→)</td><td data-l="Beslisser">Claude (frontier)</td><td data-l="Grounding">Nee</td><td data-l="Perceptie">Screenshot only (desktop)</td><td data-l="Acties">Losse acties, later batched</td><td data-l="Score">14,9% (orig. 2024) → 72,5–78,0% (Verified 2026)</td><td data-l="Lokaal">Nee</td></tr>
+        <tr><td data-l="Systeem">Gemini 2.5 CU (2025)</td><td data-l="Beslisser">Gemini 2.5 Pro post-trained</td><td data-l="Grounding">Nee</td><td data-l="Perceptie">Screenshot (browser)</td><td data-l="Acties">Losse acties, genorm. coördinaten</td><td data-l="Score">WebVoyager 88,9% officieel / 79,9% Browserbase; OSWorld n.v.t.</td><td data-l="Lokaal">Nee</td></tr>
+        <tr><td data-l="Systeem">UFO² (2025)</td><td data-l="Beslisser">GPT-4o / o1 (Host+AppAgents)</td><td data-l="Grounding">Hybride UIA+OmniParser</td><td data-l="Perceptie"><strong>UIA + vision + app-API's</strong></td><td data-l="Acties"><strong>GUI ⇄ API, speculatieve batches</strong></td><td data-l="Score">WAA 27,9–30,5%; OSWorld-W 28,6–32,7% (30 st.)</td><td data-l="Lokaal">Nee, wel Windows-native</td></tr>
+        <tr><td data-l="Systeem">UI-TARS-1.5 (2025)</td><td data-l="Beslisser">Eigen model (2B/7B/72B)</td><td data-l="Grounding">Het model ís de grounder</td><td data-l="Perceptie">Screenshot only</td><td data-l="Acties">Uniforme losse acties</td><td data-l="Score">OSWorld 42,5% (grootste, 100 st.); 7B 27,5%</td><td data-l="Lokaal"><strong>Ja (7B/2B open)</strong></td></tr>
+        <tr><td data-l="Systeem">Browser Use</td><td data-l="Beslisser">Willekeurig LLM</td><td data-l="Grounding">N.v.t. (element-index)</td><td data-l="Perceptie"><strong>DOM (+ screenshot)</strong></td><td data-l="Acties">DOM-acties via CDP/Playwright</td><td data-l="Score">WebVoyager 89,1% vendor; 60,2–77,3% onafh. repro</td><td data-l="Lokaal">Framework lokaal; model vrij</td></tr>
+        <tr><td data-l="Systeem">Manus</td><td data-l="Beslisser">Frontier (Claude/Qwen-mix)</td><td data-l="Grounding">Via sandbox-tools</td><td data-l="Perceptie">Browser/DOM + terminal + bestanden</td><td data-l="Acties"><strong>CodeAct (Python)</strong></td><td data-l="Score">GAIA 86,5/70,1/57,7 (zelfgerapporteerd); OSWorld onbekend</td><td data-l="Lokaal">Nee (cloud-VM)</td></tr>
+        <tr><td data-l="Systeem">OpenCUA-7B/72B</td><td data-l="Beslisser">Eigen model</td><td data-l="Grounding">End-to-end</td><td data-l="Perceptie">Screenshot</td><td data-l="Acties">Losse acties + long-CoT</td><td data-l="Score">OSWorld-Verified 26,6% (7B) / 45,0% (72B), 100 st.</td><td data-l="Lokaal">7B hostbaar</td></tr>
+        <tr><td data-l="Systeem"><strong>Shelby</strong></td><td data-l="Beslisser">Cloud-manager + lokale 2B-werker</td><td data-l="Grounding">UIA + OCR + screenshot</td><td data-l="Perceptie"><strong>UIA + OCR + screenshot</strong></td><td data-l="Acties"><strong>Deterministische actieboeken</strong></td><td data-l="Score">Eigen test: 2B 3/6 · cloud-mini 2/6 · 7B 1/6</td><td data-l="Lokaal"><strong>Ja — volledig lokaal + centen/run</strong></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- SYNTHESE -->
+  <section id="synthese">
+    <div class="sec-head"><div class="k">Synthese — uitvoerkant centraal</div><h2>Waarom slagen de besten waar een 2B faalt?</h2><p class="toc-note">Gerangschikt naar bewijskracht in het onderzoek. Vision/grounding staat bewust pas op plaats 5 — conform de herweging: computer use is de prioriteit, niet kijken.</p></div>
+    <div class="card"><ol class="rank">
+      <li><span class="n"></span><div><h3>Actieruimte en kanaalkeuze — sterkste, meest overdraagbare oorzaak</h3><p>Elke sprong in de literatuur die zónder modelwissel plaatsvond, kwam hier vandaan: UFO²'s GUI+API-laag (+6–8 punten, −58,5% stappen bij hetzelfde GPT-4o), Agent S2's structurele grounding (spreadsheet via API i.p.v. klikken), Browser Use's element-indices i.p.v. coördinaten, Manus' CodeAct, OSWorld 2.0's batched tool calls als winnende configuratie. Wie de handeling als <strong>waarde zetten / API-call / code</strong> kan uitvoeren, elimineert in één keer drie faalbronnen tegelijk: coördinaatfout, focusfout en typfout. Shelby's actieboeken zijn precies dit idee — de winnaars laten zien dat de boeken een <strong>escalatieladder</strong> moeten zijn: API/UIA-waarde → clipboard → pas als laatste redmiddel toetsen.</p></div></li>
+      <li><span class="n"></span><div><h3>Wie beslist per stap — modelkwaliteit op de beslispunten</h3><p>In alle topsystemen neemt een frontier-model (GPT-5, Claude Opus/Sonnet, Gemini Pro, o1) de sequentiële beslissingen; kleine modellen doen alleen afgebakende deelklussen (grounding: UI-TARS-7B). Shelby keert dit om: de zwakste schakel (2B) zit in de lus, de sterke (cloud) alleen als manager. Agent S2's ablaties en het OpenCUA-schaalverloop (7B 26,6% → 72B 45,0% bij identiek recept) tonen dat besliskwaliteit schaalt met het model in de lus. Let wel: Shelby's eigen test (cloud-mini 2/6 &lt; lokale 2B 3/6) waarschuwt dat “groter” zonder taak-/kanaalaanpassing niet automatisch wint — steekproef n=6, richtinggevend, geen bewijs.</p></div></li>
+      <li><span class="n"></span><div><h3>Verificatie en herplanning als systeem, niet als hoop</h3><p>Sai's verificatie-judges, Agent S2's PHP (herplan na elke subgoal: +5–6 punten), UFO²'s live UIA-validatie van speculatieve acties, Manus' validators. Shelby doet al onafhankelijke resultaatverificatie — voorsprong op de meeste hobby-agents — maar (voor zover uit de opdracht blijkt) op het <strong>eindresultaat</strong>, terwijl de winnaars <strong>per subgoal</strong> verifiëren en dan herplannen zolang het nog goedkoop is.</p></div></li>
+      <li><span class="n"></span><div><h3>Stappenbudget en batching — snelheid ís betrouwbaarheid</h3><p>Fouten accumuleren per stap: bij 95% betrouwbaarheid per stap overleeft een 30-staps taak in ~21% van de gevallen. De winnaars verlagen het aantal modelstappen (speculatieve batches −51,5%; code-acties die 10 handelingen in één call doen) én verhogen het budget (100–500 stappen op OSWorld 2.0). Een kleine agent die elke handeling als aparte modelbeslissing behandelt, verliest dubbel.</p></div></li>
+      <li><span class="n"></span><div><h3>Grounding-specialisatie — bewust lager gerangschikt</h3><p>Het telt — UI-TARS/OpenCUA/UGround laten zien dat GUI-training een 2B–7B van ~50% naar ~78% ScreenSpot tilt — maar het is de minst overdraagbare factor (vergt miljoenen GUI-voorbeelden) én de minst nodige voor Shelby: wie via UIA/DOM/API werkt, heeft per definitie exacte coördinaten en namen en hoeft zelden te “wijzen”. Grounding is het probleem dat verdwijnt als je het kanaal verandert.</p></div></li>
+      <li><span class="n"></span><div><h3>Contextbeheer</h3><p>Screenshot-historie maakt kosten kwadratisch; de volwassen systemen comprimeren trajecten tot tekstuele narratives (bBoN), prunen oude beelden en cachen de prefix. Voor een lokale agent met kleine context is dit geen luxe maar een randvoorwaarde.</p></div></li>
+    </ol></div>
+  </section>
+
+  <!-- SNELHEID & KOSTEN -->
+  <section id="snelheid">
+    <div class="sec-head"><div class="k">Het onderbelichte verhaal</div><h2>Hoe snel en hoe duur zijn ze écht?</h2></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Stappen &amp; tijd</h3>
+        <ul class="tight">
+          <li><strong>Stappen:</strong> OSWorld 1.0 — limieten van 15/50/100 stappen zijn de norm. OSWorld 2.0 — gemiddeld &gt;250 (paper) tot ~480 tool calls (winnende Opus-config) per taak, limiet 500.</li>
+          <li><strong>Tijd:</strong> UFO² rapporteert ~1–2 min/taak (korte Windows-taken, 30-stappenlimiet). Voor OSWorld-2.0-taken (mens: mediaan 1,6 uur) publiceren de papers geen nette wandkloktijd per taak — <span class="badge b-unk">onbekend</span>; uit stappen × latentie volgt “tientallen minuten” als schatting, geen meting.</li>
+        </ul>
+        <div class="callout warn"><strong>Eerlijke conclusie:</strong> er bestaat <strong>geen</strong> onafhankelijke, gelijktijdige meting van snelheid + prijs + score over deze systemen heen. Wie “snel en goedkoop” claimt, meet vrijwel altijd op een andere benchmarkversie of subset.</div>
+      </div>
+      <div class="card">
+        <h3>Kosten per taak — alleen waar gepubliceerd</h3>
+        <div class="bar-row"><span>Opus 4.8 — OSWorld 2.0, beste score</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-val">$72,40</span></div>
+        <div class="bar-row"><span>GPT-5.5 — OSWorld 2.0, lagere score</span><div class="bar-track"><div class="bar-fill" style="width:35%"></div></div><span class="bar-val">$25,50</span></div>
+        <div class="bar-row"><span>Sai — OSWorld 2.0 (vendor)</span><div class="bar-track"><div class="bar-fill alt" style="width:22%"></div></div><span class="bar-val">$15,70</span></div>
+        <div class="bar-row"><span>Sai — OSWorld 2.1 (vendor)</span><div class="bar-track"><div class="bar-fill alt" style="width:20%"></div></div><span class="bar-val">$14,34</span></div>
+        <div class="bar-row"><span>Browser Use zelfgehost — 20-staps browsertak</span><div class="bar-track"><div class="bar-fill grey" style="width:2%"></div></div><span class="bar-val">$0,08–0,30</span></div>
+        <div class="bar-row"><span>Shelby — per testrun</span><div class="bar-track"><div class="bar-fill" style="width:1%"></div></div><span class="bar-val">centen</span></div>
+        <p class="small">Gemini 2.5 CU: alleen tokenprijs bekend ($1,25/$10 per 1M), geen per-taak-cijfer. Shelby's “enkele centen per run” is geen zwakte maar een andere productklasse — de frontier-systemen kopen succes met 100–1000× meer compute per taak.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- OVERDRAAGBAAR -->
+  <section id="overdraagbaar">
+    <div class="sec-head"><div class="k">De hoofdvraag</div><h2>Wat is overdraagbaar naar Shelby?</h2><p class="toc-note">Kijken minimaal, actieboeken centraal. Top-5 eerst, daarna wat gedeeltelijk kan — en wat expliciet niet.</p></div>
+    <div class="tblwrap"><table>
+      <thead><tr><th>Techniek (bron)</th><th>Overdraagbaar?</th><th>Concreet voor Shelby</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Techniek">Waarde zetten via UIA <span class="mono">ValuePattern</span>/Invoke i.p.v. klikken+typen (UFO²)</td><td data-l="Oordeel"><strong>Ja — hoogste prioriteit</strong></td><td data-l="Concreet">Actieboeken krijgen per veld twee routes: <span class="mono">SetValue</span> eerst, typen als fallback; na zetten altijd <span class="mono">Value</span>-teruglezing vergelijken met de doeltekst</td></tr>
+        <tr><td data-l="Techniek">Clipboard-plakken voor lange/niet-ASCII tekst + read-back (sandbox-praktijk)</td><td data-l="Oordeel"><strong>Ja</strong></td><td data-l="Concreet">Drempel (bv. &gt;30–50 tekens of niet-ASCII) → plakken; klembord vooraf bewaren en erna herstellen; wachtwoorden nooit via klembord</td></tr>
+        <tr><td data-l="Techniek">Batching: meerdere deterministische acties per modelcall (UFO² speculatief; OSWorld 2.0 batched)</td><td data-l="Oordeel"><strong>Ja</strong></td><td data-l="Concreet">Actieboek-stappen als één transactie uitvoeren; het model beslist alleen op vertak- en verificatiepunten. Verlaagt tegelijk kosten, latentie én foutaccumulatie</td></tr>
+        <tr><td data-l="Techniek">Escalatieladder API → UIA → clipboard → toetsen → vision-klik (synthese UFO²/Browser Use/Agent Zero)</td><td data-l="Oordeel"><strong>Ja</strong></td><td data-l="Concreet">Leg de ladder vast ín het actieboek per app (Rekenmachine via UIA-knoppen/Invoke; Verkenner via bestandssysteem-API i.p.v. slepen; verwijderen via API + verificatie op bestandssysteem)</td></tr>
+        <tr><td data-l="Techniek">Verificatie per subgoal + herplanning (Agent S2 PHP; Sai judges)</td><td data-l="Oordeel"><strong>Ja, goedkoop</strong></td><td data-l="Concreet">Na elke actieboek-sectie een deterministische check (UIA-waarde, bestand bestaat/bestaat niet, OCR alleen als UIA zwijgt); bij mislukking één niveau terug in de ladder, niet dezelfde actie herhalen</td></tr>
+        <tr><td data-l="Techniek">DOM-denken op Windows: element op naam/rol i.p.v. coördinaat (Browser Use → UIA)</td><td data-l="Oordeel"><strong>Ja</strong></td><td data-l="Concreet">Shelby doet dit al deels; maak coördinaten-kliks expliciet de laatste optie en log hoe vaak ze nodig waren (dat is je meetlat voor actieboek-kwaliteit)</td></tr>
+        <tr><td data-l="Techniek">Best-of-N / judge-selectie (Agent S3 bBoN: +6,6 punten)</td><td data-l="Oordeel">Gedeeltelijk</td><td data-l="Concreet">Alleen op het eindresultaat van risicovolle taken en alleen als de verificatie deterministisch is; 10× herhalen past niet bij “enkele centen per run”</td></tr>
+        <tr><td data-l="Techniek">Tool-interface uit ervaring verbeteren (Agent S4: 27B → 21,3% strikt op OSWorld V2)</td><td data-l="Oordeel">Ja, als proces</td><td data-l="Concreet">Faallogs van Shelby's eigen 6+-taken gebruiken om actieboeken/ladder te herschrijven is de lokale variant van S4's evolutie — geen training nodig</td></tr>
+        <tr><td data-l="Techniek">Gespecialiseerd grounding-model (UI-TARS-1.5-7B) voor de resterende vision-momenten</td><td data-l="Oordeel">Gedeeltelijk</td><td data-l="Concreet">Zelfde grootteklasse, wél GUI-getraind, open gewichten, via Ollama/vLLM hostbaar; lost wijzen op, niet beslissen</td></tr>
+        <tr><td data-l="Techniek">Frontier-model in de stap-lus (alle topsystemen)</td><td data-l="Oordeel"><strong>Nee</strong> (per ontwerpkeuze)</td><td data-l="Concreet">De cloud-manager op beslispunten intensiever gebruiken is de betaalbare benadering; volledige frontier-lus verandert de kostenklasse (zie $15–72/taak)</td></tr>
+        <tr><td data-l="Techniek">RL-/SFT-training op GUI-corpora (UI-TARS ~50B tokens; OpenCUA 22,6K trajecten)</td><td data-l="Oordeel"><strong>Nee</strong></td><td data-l="Concreet">Data- en compute-schaal is niet lokaal reproduceerbaar; hooguit kant-en-klare open gewichten gebruiken</td></tr>
+        <tr><td data-l="Techniek">100–500 stappen budget + parallelle rollouts</td><td data-l="Oordeel"><strong>Nee</strong></td><td data-l="Concreet">Onverenigbaar met de lokale kosten-/tijddoelen; batching is het substituut</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid3" style="margin-top:14px">
+      <div class="card"><h3>🥇 Eerst doen</h3><p>Typen via UIA SetValue / clipboard + read-back-verificatie. Lost Shelby's concreetste faalpatroon op zonder één modelwissel.</p></div>
+      <div class="card"><h3>🥈 Daarna</h3><p>Batching + escalatieladder ín de actieboeken, en verificatie per subgoal met herplanning in plaats van alleen op het eindresultaat.</p></div>
+      <div class="card"><h3>🚫 Niet najagen</h3><p>Frontier-lus, eigen GUI-training en 500-stappen-budgetten. Dat is een andere productklasse — 100–1000× de compute per taak.</p></div>
+    </div>
+  </section>
+
+  <!-- TYPEN -->
+  <section id="typen">
+    <div class="sec-head"><div class="k">Diepgaand</div><h2>Het typ-probleem: hoe de rest van het veld betrouwbaar tekst invoert</h2><p class="toc-note">Shelby's symptomen — wegvallende Enters, verdubbelde tekens — zijn het handtekening-faalpatroon van <strong>teken-voor-teken key-event-injectie</strong> onder timingdruk. Nergens wordt het opgelost met “beter typen”, wel met kanaalkeuze.</p></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Wat er misgaat met key-events</h3>
+        <ul class="tight">
+          <li><strong>xdotool/pyautogui typen is structureel onbetrouwbaar.</strong> Een sandbox-bouwer rapporteert letterlijk dat xdotool per teken typt, dat “GUI toolkits keys droppen” en dat daar de typfouten in de adresbalk vandaan kwamen; de remedie aldaar: tekst ≤200 tekens nog typen, <strong>daarboven via het klembord</strong> (<span class="mono">xclip</span> + Ctrl+V, base64-getransporteerd zodat quotes/newlines de shell niet breken). Dezelfde bron waarschuwt dat een kale key-press exitcode 0 kan geven terwijl de keydown faalde — “het model kan geloven dat het Enter drukte terwijl dat niet zo was”. Bron: <a href="https://www.useagent.org/blog/computer-use-agent-desktop-sandbox">useagent.org — desktop sandbox</a>.</li>
+          <li><strong>Reactieve web-apps maken het erger:</strong> key-events op OS-niveau op volle snelheid overstelpen gedebouncede input-handlers; tekens vallen weg of raken corrupt. Clipboard-paste omzeilt de hele eventketen (één paste-event) en haalde in die praktijktest 100% betrouwbaarheid op de geteste flow. Bron: <a href="https://www.hotmolts.com/post/i-stopped-using-xdotool-and-started-pasting-text-h-e76abd67-68e4-4bef-8ca3-32e4e7638dc3">hotmolts.com — paste i.p.v. xdotool</a> (praktijkblog, geen peer review — als mechanisme-beschrijving gebruiken, niet als cijfer).</li>
+          <li><strong>Verdubbelde tekens</strong> wijzen op dubbele aflevering (key-event + IME/composition, of een harness die zowel <span class="mono">type</span> als <span class="mono">key</span> vuurt) — remedie: één invoerkanaal per veld afdwingen in het actieboek en na invoer de veldwaarde vergelijken; bij mismatch: veld leegmaken via het kanaal zelf (Ctrl+A/Delete of SetValue("")) en één keer opnieuw, via een hoger ladderkanaal.</li>
+        </ul>
+        <div class="callout red"><strong>Wat de grote vendors zelf doen:</strong> Anthropic/OpenAI/Google publiceren <strong>geen</strong> typ-implementatie of typ-faalcijfers voor hun hosted agents (<span class="badge b-unk">onbekend</span>); hun modellen leveren de tekst als één <span class="mono">type</span>-actie aan, en alle betrouwbaarheid zit in de harness eronder — precies de laag die Shelby zelf bezit en kan perfectioneren zonder modelwissel. <strong>Geen enkele</strong> vendor of paper publiceert een typ-faalpercentage; alle uitspraken hier zijn mechanisme + praktijkrapporten, geen metingen.</div>
+      </div>
+      <div class="card">
+        <h3>De volwassen hiërarchie van tekstinvoer</h3>
+        <p class="small">Van betrouwbaar naar laatste redmiddel:</p>
+        <ol class="ladder">
+          <li><span class="ln"></span><div><strong>Waarde direct zetten</strong> — DOM: Playwright <span class="mono">fill()</span>; Windows: UIA <span class="mono">ValuePattern.SetValue()</span> / app-API. Geen toetsen, geen focus nodig, daarna deterministisch terug te lezen.</div></li>
+          <li><span class="ln"></span><div><strong>InsertText</strong> — CDP <span class="mono">Input.insertText</span> / klembord-plakken: één invoer-event voor de hele string; werkt ook voor Unicode/CJK/emoji waar key-mapping faalt.</div></li>
+          <li><span class="ln"></span><div><strong>Clipboard + Ctrl+V</strong> — de universele desktopvariant van (2); aandachtspunten: klembord van de gebruiker bewaren/herstellen, geen geheimen via het klembord, sommige apps blokkeren plakken in wachtwoordvelden (daar bewust langzaam typen).</div></li>
+          <li><span class="ln"></span><div><strong>Teken-voor-teken met vertraging</strong> (<span class="mono">xdotool type --delay</span>, <span class="mono">pyautogui.write(interval=…)</span>) — alleen voor terminals, maskers en autocomplete die per-teken-events eisen; langzamer is hier betrouwbaarder.</div></li>
+          <li><span class="ln"></span><div><strong>Enter als aparte, geverifieerde stap</strong> — nooit als staart van een typstring: na Enter altijd de nieuwe toestand controleren (venster/veld/focus gewijzigd?), omdat Enter het vaakst “verdwijnt” (focus lag nog niet vast, autocomplete slokte hem op). Shelby's “enters vallen weg” past exact in dit patroon: eerst focus bevestigen (UIA <span class="mono">HasKeyboardFocus</span>), dan pas Enter als losse <span class="mono">key</span>-actie, dan toestand verifiëren.</div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ONBEKEND -->
+  <section id="onbekend">
+    <div class="sec-head"><div class="k">Eerlijkheid</div><h2>Niet te verifiëren / onbekend</h2></div>
+    <div class="card"><ul class="tight">
+      <li>Per-taak-kosten en wandkloktijd voor OpenAI CUA/Operator, Claude Computer Use en Gemini Computer Use als product (alleen tokenprijzen resp. stappenaantallen bekend).</li>
+      <li>Manus: OSWorld-score, exacte modellen per taak, typ-/verificatiecijfers — geen betrouwbare openbare cijfers.</li>
+      <li>Microsoft Copilot (consument): geen versieerbare benchmarkcijfers gevonden.</li>
+      <li>Sai: interne modelmix en hardware; het binaire OSWorld-2.1-cijfer was uit het openbare trajectbestand niet exact te reproduceren.</li>
+      <li>Agent S3: drie verschillende enkelvoudige scores (62,6 / 66 / 69,9%) uit projectbronnen zelf; geen onafhankelijke reproductie.</li>
+      <li>UI-TARS-2B als agent: geen OSWorld-score gepubliceerd.</li>
+      <li>Typbetrouwbaarheid in percentages: <strong>geen enkele</strong> vendor of paper publiceert een typ-faalpercentage.</li>
+      <li>Hardware-eisen voor topscores van cloudsystemen: per definitie niet van toepassing/onbekend; voor lokale grounding (UI-TARS-7B/OpenCUA-7B) volstaat in de praktijk een moderne GPU via vLLM, maar exacte VRAM-eisen zijn niet uit de geciteerde bronnen overgenomen.</li>
+    </ul></div>
+  </section>
+
+  <!-- BRONNEN -->
+  <section id="bronnen">
+    <div class="sec-head"><div class="k">Provenance</div><h2>Bronnen</h2><p class="toc-note">Gelezen 24 december 2026 via webindex. Papers en primaire projectbronnen eerst, daarna de secundaire bronnen als zodanig gelabeld.</p></div>
+    <div class="card">
+      <h3>Papers en primaire projectbronnen</h3>
+      <ul class="sources">
+        <li>Agent S, arXiv:2410.08164 — <a href="https://arxiv.org/html/2410.08164v1/">arxiv.org/html/2410.08164v1</a></li>
+        <li>Agent S2, arXiv:2504.00906 — <a href="https://paperlayer.ai/abs/2504.00906v1">paperlayer.ai/abs/2504.00906v1</a></li>
+        <li>Agent S / S3 / S4 README (Simular) — <a href="https://github.com/simular-ai/agent-s/blob/HEAD/README.md">github.com/simular-ai/agent-s</a></li>
+        <li>Sai tops OSWorld 2.0 (Simular, vendor) — <a href="https://www.simular.ai/articles/sai-tops-osworld-2-0">simular.ai/articles/sai-tops-osworld-2-0</a></li>
+        <li>OSWorld 2.0 leaderboard-analyse (TrueIQ, onafhankelijke herberekening) — <a href="http://trueiq.si/guides/osworld-2-leaderboard">trueiq.si/guides/osworld-2-leaderboard</a></li>
+        <li>OSWorld 2.0-paper, arXiv:2606.29537 — <a href="https://app.cochat.ai/papers/10.48550/arxiv.2606.29537">app.cochat.ai/papers/10.48550/arxiv.2606.29537</a></li>
+        <li>UFO², arXiv:2504.14603 — <a href="https://arxiv.org/html/2504.14603">arxiv.org/html/2504.14603</a> · configuratie <a href="https://microsoft.github.io/UFO/configuration/system/system_config/">microsoft.github.io/UFO</a></li>
+        <li>UI-TARS, arXiv:2501.12326 — <a href="https://ar5iv.labs.arxiv.org/html/2501.12326">ar5iv.labs.arxiv.org/html/2501.12326</a> · UI-TARS-1.5 — <a href="https://huggingface.co/what2up/UI-TARS-1.5-7B">huggingface.co/what2up/UI-TARS-1.5-7B</a></li>
+        <li>OpenCUA, arXiv:2508.09123 — <a href="https://arxiv.org/html/2508.09123v3">arxiv.org/html/2508.09123v3</a> · model <a href="https://huggingface.co/xlangai/OpenCUA-7B">huggingface.co/xlangai/OpenCUA-7B</a></li>
+        <li>Gemini 2.5 Computer Use Model Card (Google, 7 okt 2025, PDF) — <a href="https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-2-5-Computer-Use-Model-Card.pdf">storage.googleapis.com — Model Card PDF</a></li>
+        <li>UGround (OSU) — <a href="https://osu-nlp-group.github.io/UGround/">osu-nlp-group.github.io/UGround</a> · AGUVIS — <a href="https://en.papernotes.org/ICML2025/llm_agent/aguvis_unified_pure_vision_agents_for_autonomous_gui_interaction/">papernotes.org — AGUVIS</a></li>
+      </ul>
+      <h3 style="margin-top:18px">Secundaire bronnen (als zodanig gebruikt)</h3>
+      <ul class="sources">
+        <li>OpenAI Operator/CUA-cijfers — <a href="https://scalebrowser.net/blog/openai-operator">scalebrowser.net/blog/openai-operator</a> en <a href="https://aiwiki.ai/wiki/openai_operator">aiwiki.ai/wiki/openai_operator</a></li>
+        <li>Anthropic Computer Use-traject — <a href="https://aiwiki.ai/wiki/anthropic_computer_use">aiwiki.ai/wiki/anthropic_computer_use</a> · versiebreuk — <a href="https://agentropic.ai/blog/computer-use-agents-osworld-reality/">agentropic.ai — OSWorld reality</a></li>
+        <li>Project Mariner — <a href="https://aiwiki.ai/wiki/project_mariner">aiwiki.ai/wiki/project_mariner</a></li>
+        <li>Browser Use / WebVoyager-reproductie — <a href="https://topaitracker.com/rankings/2026-07-08-best-ai-browser-automation-frameworks-for-developers-ranked-by-task-success-and/">topaitracker.com — browser automation frameworks</a></li>
+        <li>Manus — <a href="https://ai.zenoagi.com/agent/cases/manus">ai.zenoagi.com/agent/cases/manus</a></li>
+        <li>Cua (trycua) — <a href="https://thetesserapress.com/articles/trycuacua">thetesserapress.com — trycua/cua</a></li>
+        <li>Agent Zero — <a href="https://raw.githubusercontent.com/jmanhype/agent-zero/main/README.md">agent-zero README</a></li>
+        <li>Kosten per screenshot/stap — <a href="https://www.agentopsreport.com/blog/cost-engineering-for-computer-use-agents">agentopsreport.com — cost engineering</a></li>
+        <li>Typen/xdotool/clipboard-praktijk — <a href="https://www.useagent.org/blog/computer-use-agent-desktop-sandbox">useagent.org — desktop sandbox</a> · <a href="https://www.hotmolts.com/post/i-stopped-using-xdotool-and-started-pasting-text-h-e76abd67-68e4-4bef-8ca3-32e4e7638dc3">hotmolts.com — paste i.p.v. xdotool</a> · Playwright fill vs. type — <a href="http://screenshotneo.com/blog/playwright-fill-vs-type/">screenshotneo.com — fill vs. type</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>Bottom line voor Shelby:</strong> niet harder kijken, maar anders uitvoeren. De winnaars bewijzen stuk voor stuk dat de winst zit in kanaalkeuze (UIA/DOM/API boven klikken), batching, verificatie per subgoal en betrouwbaar invoeren via waarde-zetten + teruglezen. Dat is allemaal overdraagbaar — zonder frontier-model in de lus en zonder de kostenklasse van $15–72 per taak. Wat niet overdraagbaar is, is precies wat Shelby bewust niet wil zijn: een cloud-frontier-agent met een onbeperkt stappenbudget.</p>
+    <p>Rapport samengesteld uit het onderzoeksdossier van 24 december 2026. Alle cijfers met bron, versie en datum zoals in het dossier; hedges en “onbekend”-markeringen zijn mee overgenomen, er is geen waarde toegevoegd die het dossier niet draagt.</p>
+  </footer>
+</main>
+<script>
+(function(){
+  var prog=document.getElementById('prog');
+  function upd(){var h=document.documentElement;var max=h.scrollHeight-h.clientHeight;prog.style.width=(max>0?(h.scrollTop/max*100):0)+'%';}
+  document.addEventListener('scroll',upd,{passive:true});upd();
+  document.querySelectorAll('details.agent').forEach(function(d){
+    var c=d.querySelector('.chev'); if(!c) return;
+    function s(){c.textContent=d.open?'－':'＋';}
+    d.addEventListener('toggle',s); s();
+  });
+})();
+</script>
+</body>
+</html>
