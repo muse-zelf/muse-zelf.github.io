@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mail Studio — standalone HTML email builder</title>
+<!--
+  Mail Studio (standalone single-file edition)
+  A visual HTML email builder: edit text and link buttons, preview live,
+  copy or download email-safe HTML, save templates in your browser.
+  Everything runs locally in this file. No server, no account, no tracking.
+  Templates are stored in your browser's localStorage only.
+-->
+<style>
+  body{font:16px system-ui,sans-serif;margin:0;background:#f6f6f8;color:#1c1c22}
+  header{padding:20px 24px 4px} h1{margin:0 0 4px;font-size:24px} .sub{color:#555;margin:0 0 8px}
+  main{display:grid;grid-template-columns:minmax(320px,460px) 1fr;gap:20px;padding:16px 24px 32px}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  .panel{background:#fff;border:1px solid #ddd;border-radius:10px;padding:16px}
+  label{display:block;font-weight:600;margin:12px 0 4px} label:first-child{margin-top:0}
+  input[type=text],input[type=url],textarea,select{width:100%;box-sizing:border-box;padding:8px;border:1px solid #bbb;border-radius:6px;font:inherit}
+  textarea{min-height:90px}
+  .row{display:flex;gap:8px;align-items:center} .row>*{flex:1}
+  button{padding:8px 12px;border:1px solid #888;border-radius:6px;background:#fff;cursor:pointer;font:inherit}
+  button.primary{background:#4f46e5;color:#fff;border-color:#4f46e5}
+  button.danger{color:#b91c1c;border-color:#b91c1c}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .linkitem{border:1px solid #e3e3e8;border-radius:8px;padding:10px;margin-top:10px}
+  iframe{width:100%;height:640px;border:1px solid #ddd;border-radius:8px;background:#fff}
+  .hint{color:#666;font-size:13px}
+  #status{min-height:20px;color:#166534;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mail Studio</h1>
+  <p class="sub">Build a simple HTML email, preview it live, and export email-safe HTML. Everything stays in your browser.</p>
+</header>
+<main>
+  <section class="panel">
+    <label for="heading">Heading</label>
+    <input type="text" id="heading" value="Your weekly update">
+    <label for="intro">Intro line</label>
+    <input type="text" id="intro" value="A short intro above the main text.">
+    <label for="body">Body text <span class="hint">(blank line = new paragraph)</span></label>
+    <textarea id="body">Hello,
+
+This is the main text of your email. Write as many paragraphs as you like.
+
+Thanks for reading!</textarea>
+    <label for="accent">Accent colour</label>
+    <div class="row"><input type="color" id="accent" value="#4f46e5" style="flex:0 0 64px;padding:2px;height:38px">
+    <input type="text" id="accentText" value="#4f46e5"></div>
+    <label>Link buttons</label>
+    <div id="links"></div>
+    <div class="btnrow"><button type="button" id="addLink">+ Add link button</button></div>
+    <label for="footer">Footer text</label>
+    <input type="text" id="footer" value="Sent with Mail Studio">
+    <div class="btnrow">
+      <button type="button" class="primary" id="copyBtn">Copy HTML</button>
+      <button type="button" id="downloadBtn">Download .html</button>
+    </div>
+    <label for="tplName">Templates <span class="hint">(stored in this browser only)</span></label>
+    <div class="row">
+      <input type="text" id="tplName" placeholder="Template name">
+      <button type="button" id="tplSave" style="flex:0 0 auto">Save</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <select id="tplList"></select>
+      <button type="button" id="tplLoad" style="flex:0 0 auto">Load</button>
+      <button type="button" id="tplDelete" class="danger" style="flex:0 0 auto">Delete</button>
+    </div>
+    <p id="status"></p>
+  </section>
+  <section class="panel">
+    <label style="margin-top:0">Live preview</label>
+    <iframe id="preview" title="Email preview"></iframe>
+    <p class="hint">The exported HTML uses tables and inline styles, the way email clients expect.</p>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+let links = [{label:"Visit our website", url:"https://example.com"}];
+
+function renderLinkEditors(){
+  const box = $("links"); box.innerHTML = "";
+  links.forEach((l,i)=>{
+    const d = document.createElement("div"); d.className = "linkitem";
+    d.innerHTML = '<div class="row"><input type="text" placeholder="Button label" value="'+esc(l.label)+'">'+
+      '<input type="url" placeholder="https://…" value="'+esc(l.url)+'">'+
+      '<button type="button" class="danger" style="flex:0 0 auto">Remove</button></div>';
+    const [label,url,btn] = d.querySelectorAll("input,button");
+    label.addEventListener("input",()=>{links[i].label=label.value;render();});
+    url.addEventListener("input",()=>{links[i].url=url.value;render();});
+    btn.addEventListener("click",()=>{links.splice(i,1);renderLinkEditors();render();});
+    box.appendChild(d);
+  });
+}
+function buildHTML(){
+  const accent = $("accentText").value || "#4f46e5";
+  const paras = $("body").value.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean)
+    .map(p=>'<p style="margin:0 0 14px;line-height:1.55;color:#26262e">'+esc(p).replace(/\n/g,"<br>")+"</p>").join("\n");
+  const btns = links.filter(l=>l.label && l.url).map(l=>
+    '<a href="'+esc(l.url)+'" style="display:inline-block;background:'+esc(accent)+';color:#ffffff;text-decoration:none;padding:11px 20px;border-radius:6px;font-weight:600;margin:0 8px 8px 0">'+esc(l.label)+"</a>").join("");
+  return '<!doctype html>\n<html><head><meta charset="utf-8"><title>'+esc($("heading").value)+"</title></head>"+
+  '<body style="margin:0;background:#f2f2f5;padding:24px 12px;font-family:Arial,Helvetica,sans-serif">'+
+  '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">'+
+  '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:10px;padding:32px">'+
+  '<tr><td><h1 style="margin:0 0 8px;font-size:26px;color:#17171c">'+esc($("heading").value)+"</h1>"+
+  '<p style="margin:0 0 18px;color:#55555f">'+esc($("intro").value)+"</p>"+paras+
+  (btns?'<div style="margin:20px 0 6px">'+btns+"</div>":"")+
+  '<p style="margin:22px 0 0;color:#8a8a94;font-size:13px">'+esc($("footer").value)+"</p>"+
+  "</td></tr></table></td></tr></table></body></html>";
+}
+function render(){ $("preview").srcdoc = buildHTML(); }
+function collect(){
+  return {heading:$("heading").value, intro:$("intro").value, body:$("body").value,
+    accent:$("accentText").value, footer:$("footer").value, links:JSON.parse(JSON.stringify(links))};
+}
+function apply(d){
+  $("heading").value=d.heading||""; $("intro").value=d.intro||""; $("body").value=d.body||"";
+  $("accentText").value=d.accent||"#4f46e5"; $("accent").value=d.accent||"#4f46e5";
+  $("footer").value=d.footer||""; links=Array.isArray(d.links)?d.links:[];
+  renderLinkEditors(); render();
+}
+function templates(){ try{return JSON.parse(localStorage.getItem("mailstudio-templates")||"{}");}catch(e){return {};} }
+function refreshTplList(){
+  const names = Object.keys(templates());
+  $("tplList").innerHTML = names.length ? names.map(n=>'<option>'+esc(n)+"</option>").join("") : '<option value="">(no templates)</option>';
+}
+function say(msg){ $("status").textContent = msg; }
+
+["heading","intro","body","footer"].forEach(id=>$(id).addEventListener("input",render));
+$("accent").addEventListener("input",()=>{$("accentText").value=$("accent").value;render();});
+$("accentText").addEventListener("input",()=>{ if(/^#[0-9a-fA-F]{6}$/.test($("accentText").value)) $("accent").value=$("accentText").value; render();});
+$("addLink").addEventListener("click",()=>{links.push({label:"",url:"https://"});renderLinkEditors();});
+$("copyBtn").addEventListener("click",async()=>{
+  try{ await navigator.clipboard.writeText(buildHTML()); say("HTML copied to clipboard."); }
+  catch(e){ say("Copy failed in this browser — use Download instead."); }
+});
+$("downloadBtn").addEventListener("click",()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([buildHTML()],{type:"text/html"}));
+  a.download="email.html"; a.click(); URL.revokeObjectURL(a.href); say("Downloaded email.html");
+});
+$("tplSave").addEventListener("click",()=>{
+  const name=$("tplName").value.trim(); if(!name){say("Give the template a name first.");return;}
+  const t=templates(); t[name]=collect(); localStorage.setItem("mailstudio-templates",JSON.stringify(t));
+  refreshTplList(); $("tplList").value=name; say('Template "'+name+'" saved in this browser.');
+});
+$("tplLoad").addEventListener("click",()=>{
+  const name=$("tplList").value; const t=templates();
+  if(t[name]){ apply(t[name]); say('Template "'+name+'" loaded.'); }
+});
+$("tplDelete").addEventListener("click",()=>{
+  const name=$("tplList").value; const t=templates();
+  if(name && t[name]){ delete t[name]; localStorage.setItem("mailstudio-templates",JSON.stringify(t)); refreshTplList(); say('Template "'+name+'" deleted.'); }
+});
+renderLinkEditors(); refreshTplList(); render();
+</script>
+</body>
+</html>
